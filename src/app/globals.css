@@ -1,26 +1,261 @@
 @import "tailwindcss";
 
+/* Палитра: только чёрный, белый и серые. Серебро живёт в 3D. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --black: #000000;
+  --ink-1: #0a0a0a;
+  --ink-2: #141414;
+  --ink-3: #1f1f1f;
+  --muted: #8c8c8c;
+  --soft: #a3a3a3;
+  --line: rgba(255, 255, 255, 0.14);
+  --white: #ffffff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display-face), system-ui, sans-serif;
+  --font-sans: var(--font-sans-face), system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--black);
+  color: var(--white);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--white);
+  color: var(--black);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Фон сцены: мягкий свет из центра, чтобы чёрный не был «плоским». */
+.stage {
+  background: radial-gradient(120% 90% at 50% 42%, #161616 0%, #070707 48%, #000 100%);
+}
+
+/* Плёночное зерно поверх всего. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 0.9s steps(5) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Элементы интерфейса скрыты до конца интро (GSAP их проявляет). */
+.js-fade {
+  opacity: 0;
+  visibility: hidden;
+}
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.js-line {
+  display: inline-block;
+  transform: translateY(110%);
+}
+
+/* Слоган: слово «выделяется» белой плашкой, как при выделении текста. */
+.word {
+  position: relative;
+  display: inline-block;
+}
+.word-bg {
+  position: absolute;
+  inset: 0.02em -0.03em -0.04em -0.03em;
+  background: var(--white);
+  transform: scaleX(0);
+  transform-origin: 0% 50%;
+  will-change: transform;
+}
+.word-text {
+  position: relative;
+}
+/* Плашка у первого символа строки не должна обрезаться маской строки. */
+.line-mask {
+  padding-left: 0.04em;
+  margin-left: -0.04em;
+  padding-right: 0.04em;
+}
+
+/* Курсор ввода, который мигает после названия. */
+.caret {
+  display: inline-block;
+  width: 0.07em;
+  height: 0.92em;
+  margin-left: 0.1em;
+  vertical-align: -0.08em;
+  background: currentColor;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* Кнопки */
+.btn-primary,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: background-color 0.35s, color 0.35s, border-color 0.35s;
+}
+.btn-primary {
+  padding: 16px 28px;
+  background: var(--white);
+  color: var(--black);
+}
+.btn-primary:hover {
+  background: #d9d9d9;
+}
+.btn-ghost {
+  padding: 11px 20px;
+  border: 1px solid var(--line);
+  color: var(--white);
+  backdrop-filter: blur(8px);
+}
+.btn-ghost:hover {
+  border-color: var(--white);
+}
+
+/* Подчёркивание ссылок «прорисовкой» */
+.link-u {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.4s cubic-bezier(0.7, 0, 0.2, 1), color 0.3s;
+  padding-bottom: 2px;
+}
+.link-u:hover {
+  background-size: 100% 1px;
+}
+
+.scroll-cue::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 14px;
+  margin-left: 10px;
+  vertical-align: -3px;
+  background: currentColor;
+  animation: cue 1.6s cubic-bezier(0.7, 0, 0.3, 1) infinite;
+  transform-origin: top;
+}
+@keyframes cue {
+  0% { transform: scaleY(0); }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--white);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% { opacity: 0.25; }
+}
+
+/* Фирменный курсор I-beam */
+.cursor {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+.has-cursor .cursor {
+  display: block;
+}
+.has-cursor,
+.has-cursor * {
+  cursor: none !important;
+}
+.cursor-beam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 26px;
+  translate: -50% -50%;
+  background: #fff;
+  border: 0 solid #fff;
+  border-radius: 1px;
+  opacity: 0;
+  transition: width 0.35s cubic-bezier(0.7, 0, 0.2, 1), height 0.35s cubic-bezier(0.7, 0, 0.2, 1),
+    border-radius 0.35s, background-color 0.25s, opacity 0.3s, scale 0.2s;
+}
+.cursor-beam::before,
+.cursor-beam::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 10px;
+  height: 2px;
+  translate: -50% 0;
+  background: #fff;
+  transition: opacity 0.2s;
+}
+.cursor-beam::before { top: 0; }
+.cursor-beam::after { bottom: 0; }
+.cursor[data-visible="1"] .cursor-beam { opacity: 1; }
+.cursor[data-idle="1"]:not([data-state="hot"]) .cursor-beam {
+  animation: blink 1s steps(1) infinite;
+}
+.cursor[data-state="hot"] .cursor-beam {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border-width: 1px;
+  background: transparent;
+}
+.cursor[data-state="hot"] .cursor-beam::before,
+.cursor[data-state="hot"] .cursor-beam::after {
+  opacity: 0;
+}
+.cursor[data-down="1"] .cursor-beam { scale: 0.8; }
+
+@media (prefers-reduced-motion: reduce) {
+  body::after,
+  .caret,
+  .scroll-cue::after,
+  .live-dot {
+    animation: none;
+  }
 }
