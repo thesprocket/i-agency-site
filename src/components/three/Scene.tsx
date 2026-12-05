@@ -40,7 +40,7 @@ function makeSilver() {
 }
 
 function World({ onReady }: { onReady: (api: SceneApi) => void }) {
-  // Каждый слеш отцентрован по своей оси x, чтобы поворачиваться вокруг себя (ПРОТОТИП «Отклик на курсор»).
+  // Каждый слеш отцентрован по своей оси x, чтобы поворачиваться вокруг себя (отклик на курсор).
   const parts = useMemo(
     () =>
       makeLogoGeometries().map((g) => {
@@ -73,16 +73,21 @@ function World({ onReady }: { onReady: (api: SceneApi) => void }) {
     window.addEventListener("pointermove", onMove, { passive: true });
     // Клик рядом со знаком (после интро): слеши разъезжаются по глубине, по очереди делают
     // оборот вокруг своей оси с равным шагом и собираются обратно.
-    const onDown = (e: PointerEvent) => {
-      if (motion.pointerMix < 0.5 || gsap.isTweening(burst.current)) return;
+    // Повторный клик, пока идёт вращение, игнорируется: раньше он перезапускал оборот с нуля,
+    // и слеши рывком возвращались назад — это и выглядело как «рваные кадры».
+    let spinning: gsap.core.Timeline | null = null;
+    const onDown = () => {
+      if (motion.pointerMix < 0.5 || spinning?.isActive()) return;
       const near = meshes.current.some((m) => m && m.userData.hover > 0.35);
       if (!near) return;
       const b = burst.current;
-      const tl = gsap.timeline();
-      tl.to(b, { s: 1, duration: 0.45, ease: "power3.out" }, 0);
-      [0, 1, 2].forEach((i) => tl.fromTo(b.spin, { [i]: 0 }, { [i]: Math.PI * 2, duration: 0.9, ease: "power3.inOut" }, 0.1 + i * 0.08));
-      tl.to(b, { s: 0, duration: 0.6, ease: "power3.inOut" }, 0.95);
-      void e;
+      // Медленно и мягко: разъезд 0,7 с, оборот каждого слеша 1,6 с с равным шагом 0,12 с, сборка 0,9 с.
+      spinning = gsap.timeline();
+      spinning.to(b, { s: 1, duration: 0.7, ease: "power2.out" }, 0);
+      [0, 1, 2].forEach((i) =>
+        spinning!.fromTo(b.spin, { [i]: 0 }, { [i]: Math.PI * 2, duration: 1.6, ease: "sine.inOut" }, 0.15 + i * 0.12),
+      );
+      spinning.to(b, { s: 0, duration: 0.9, ease: "power2.inOut" }, 1.5);
     };
     window.addEventListener("pointerdown", onDown);
     return () => {
@@ -131,7 +136,7 @@ function World({ onReady }: { onReady: (api: SceneApi) => void }) {
       plane.set(new THREE.Vector3(0, 1, 0), -h).applyMatrix4(mesh.matrixWorld);
     });
 
-    // ПРОТОТИП «Отклик на курсор»: каждый слеш сам по себе тянется к курсору —
+    // Отклик на курсор (выбор руководителя): каждый слеш сам по себе тянется к курсору —
     // ближайший выезжает вперёд и наклоняется к нему, соседние повторяют слабее и с задержкой.
     const aspect = vp.width / vp.height;
     const SPREAD_X = [-0.75, 0, 0.75];
@@ -157,7 +162,7 @@ function World({ onReady }: { onReady: (api: SceneApi) => void }) {
     // После интро знак следит за курсором и слегка «дышит».
     const p = motion.pointerMix;
     const t = state.clock.elapsedTime;
-    const ry = (motion.px * 0.12 + Math.sin(t * 0.35) * 0.08) * p; // ПРОТОТИП: общий поворот слабее, главное — отклик слешей
+    const ry = (motion.px * 0.12 + Math.sin(t * 0.35) * 0.08) * p; // общий поворот слабый, главное — отклик каждого слеша
     const rx = -motion.py * 0.08 * p;
     tilt.current.rotation.y = damp(tilt.current.rotation.y, ry, 3.5, delta);
     tilt.current.rotation.x = damp(tilt.current.rotation.x, rx, 3.5, delta);
@@ -191,7 +196,8 @@ function World({ onReady }: { onReady: (api: SceneApi) => void }) {
       </group>
 
       {/* Студийный свет: только отражения, никаких источников-ламп. */}
-      <Environment resolution={256} frames={Infinity}>
+      {/* Свет студии неподвижен, поэтому карта отражений считается один раз, а не каждый кадр. */}
+      <Environment resolution={256} frames={1}>
         <Lightformer form="rect" intensity={1.6} position={[0, 6, 1]} scale={[12, 4, 1]} />
         <Lightformer form="rect" intensity={3} position={[-6, 0.5, 1.5]} scale={[0.8, 14, 1]} />
         <Lightformer form="rect" intensity={2} position={[6, -0.5, -1]} scale={[0.6, 14, 1]} />
