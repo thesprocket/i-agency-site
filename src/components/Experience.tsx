@@ -39,7 +39,7 @@ export default function Experience() {
     return () => {
       loop.kill();
       gsap.set(words.map((w) => w.querySelector(".word-bg")), { scaleX: 0 });
-      gsap.set(words.map((w) => w.querySelector(".word-text")), { clearProps: "color" });
+      gsap.set(words.map((w) => w.querySelector(".word-text")), { "--hl": 0 });
     };
   }, [done]);
 

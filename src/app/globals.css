@@ -1,18 +1,58 @@
 @import "tailwindcss";
 
-/* Палитра: только чёрный, белый и серые. Серебро живёт в 3D. */
+/*
+ * Три темы сайта (решение руководителя, 5 декабря 2026). Список тем — src/lib/themes.ts.
+ * Имена --black и --white исторические: это «цвет фона» и «цвет текста».
+ * Серебро #ececee живёт только в 3D и от темы не зависит.
+ */
+/* Светлая — основная. */
 :root {
+  color-scheme: light;
+  --black: #e9ecef;
+  --ink-1: #f2f4f6;
+  --ink-2: #dde1e5;
+  --ink-3: #d2d7dc;
+  --muted: #5e6670;
+  --soft: #4a525c;
+  --white: #0f1419;
+  --hover-fg: #2a3038;
+  --glow: #f8f9fa;
+  --glow-mid: #eef1f3;
+  --line: color-mix(in srgb, var(--white) 14%, transparent);
+}
+/* Тёмная — прежний монохром. */
+html[data-theme="dark"] {
+  color-scheme: dark;
   --black: #000000;
   --ink-1: #0a0a0a;
   --ink-2: #141414;
   --ink-3: #1f1f1f;
   --muted: #8c8c8c;
   --soft: #a3a3a3;
-  --line: rgba(255, 255, 255, 0.14);
   --white: #ffffff;
+  --hover-fg: #d9d9d9;
+  --glow: #161616;
+  --glow-mid: #070707;
+}
+/* Зелёная — тёмный изумруд. */
+html[data-theme="green"] {
+  color-scheme: dark;
+  --black: #0e1a16;
+  --ink-1: #13221d;
+  --ink-2: #1a2d26;
+  --ink-3: #22392f;
+  --muted: #869a90;
+  --soft: #a3b5ab;
+  --white: #e8f0ea;
+  --hover-fg: #c9d6cd;
+  --glow: #1c3029;
+  --glow-mid: #12221c;
 }
 
 @theme inline {
+  /* Классы text-white / bg-black и т. п. тоже идут от темы. */
+  --color-white: var(--white);
+  --color-black: var(--black);
   --font-display: var(--font-display-face), system-ui, sans-serif;
   --font-sans: var(--font-sans-face), system-ui, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, monospace;
@@ -44,7 +84,7 @@ body {
 
 /* Фон сцены: мягкий свет из центра, чтобы чёрный не был «плоским». */
 .stage {
-  background: radial-gradient(120% 90% at 50% 42%, #161616 0%, #070707 48%, #000 100%);
+  background: radial-gradient(120% 90% at 50% 42%, var(--glow) 0%, var(--glow-mid) 48%, var(--black) 100%);
 }
 
 /* Плёночное зерно поверх всего. */
@@ -84,7 +124,7 @@ body::after {
   transform: translateY(110%);
 }
 
-/* Слоган: слово «выделяется» белой плашкой, как при выделении текста. */
+/* Слоган: слово «выделяется» плашкой цвета текста, как при выделении текста. */
 .word {
   position: relative;
   display: inline-block;
@@ -99,6 +139,8 @@ body::after {
 }
 .word-text {
   position: relative;
+  /* --hl 0…1 крутит GSAP (src/lib/sloganLoop.ts): текст перетекает из цвета текста в цвет фона темы. */
+  color: color-mix(in srgb, var(--black) calc(var(--hl, 0) * 100%), var(--white));
 }
 /* Плашка у первого символа строки не должна обрезаться маской строки. */
 .line-mask {
@@ -170,7 +212,7 @@ body::after {
   color: var(--black);
 }
 .btn-primary:hover {
-  background: #d9d9d9;
+  background: var(--hover-fg);
 }
 .btn-ghost {
   padding: 11px 20px;
@@ -233,7 +275,7 @@ body::after {
 /* ───────────── Разделы под hero ───────────── */
 /* Внутренние страницы: мягкий свет сверху, как у сцены на главной. */
 .page {
-  background: radial-gradient(90% 100% at 50% 0%, #161616 0%, #070707 55%, #000 100%) top / 100% 100svh no-repeat,
+  background: radial-gradient(90% 100% at 50% 0%, var(--glow) 0%, var(--glow-mid) 55%, var(--black) 100%) top / 100% 100svh no-repeat,
     var(--black);
 }
 
@@ -244,7 +286,7 @@ body::after {
     backdrop-filter 0.4s;
 }
 .site-header.is-scrolled {
-  background: rgba(0, 0, 0, 0.88);
+  background: color-mix(in srgb, var(--black) 88%, transparent);
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   border-bottom-color: var(--line);
@@ -334,93 +376,6 @@ body::after {
   color: var(--soft);
 }
 
-/* Кейсы */
-.case-frame {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 14px;
-  background: radial-gradient(120% 120% at 30% 10%, #1d1d1d 0%, #0b0b0b 60%);
-  border: 1px solid var(--line);
-}
-.preview {
-  position: absolute;
-  inset: 11% 9% -6%;
-  border-radius: 10px 10px 0 0;
-  background: #161616;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
-  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.case:hover .preview {
-  transform: translateY(-4%) scale(1.03);
-}
-.preview-bar {
-  display: flex;
-  gap: 6px;
-  padding: 12px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-.preview-bar i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #3a3a3a;
-}
-.preview-body {
-  position: absolute;
-  inset: 44px 8% 12%;
-}
-.pv-block {
-  border-radius: 6px;
-  background: linear-gradient(160deg, #2e2e2e, #1b1b1b);
-}
-.pv-line {
-  height: 6px;
-  border-radius: 3px;
-  background: #2f2f2f;
-}
-.pv-type {
-  height: 18%;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #e9e9e9, #8a8a8a);
-}
-.pv-pill {
-  width: 28%;
-  height: 12%;
-  border-radius: 999px;
-  background: #fff;
-}
-.pv-orb {
-  position: absolute;
-  top: 6%;
-  left: 50%;
-  width: 58%;
-  aspect-ratio: 1;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #bdbdbd 14%, #4a4a4a 46%, #111 72%);
-  box-shadow: 0 0 60px rgba(255, 255, 255, 0.08);
-  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.case:hover .pv-orb {
-  transform: rotate(40deg) scale(1.05);
-}
-.case-soon {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid var(--line);
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--soft);
-  backdrop-filter: blur(6px);
-}
-
 /* Процесс: линия прорисовывается слева направо, когда шаг доезжает до экрана */
 .step {
   position: relative;
@@ -450,26 +405,115 @@ body::after {
   border-bottom: 1px solid var(--line);
 }
 
-/* Контакты: 3D-капля над заголовком */
+/* Контакты: сфера из частиц справа. На десктопе она «прилипает» к экрану,
+   пока прокручиваются квиз и контакты; на телефоне — полупрозрачный фон сверху справа. */
 .contact-orb {
   position: absolute;
   z-index: 0;
-  top: 50%;
-  right: -4vw;
-  width: clamp(320px, 46vw, 720px);
-  aspect-ratio: 1;
-  transform: translateY(-50%);
-  opacity: 0.9;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: clamp(320px, 44vw, 680px);
   pointer-events: none;
+}
+.contact-orb-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+}
+.contact-orb-pin > div {
+  width: 100%;
+  aspect-ratio: 1;
 }
 @media (max-width: 767px) {
   .contact-orb {
-    top: 0;
+    bottom: auto;
     right: -30vw;
     width: 85vw;
-    transform: none;
     opacity: 0.45;
   }
+  .contact-orb-pin {
+    position: static;
+    height: auto;
+  }
+}
+
+/* Переключатель тем: круглая кнопка справа по центру экрана, по нажатию — три кружка. */
+.theme-switch {
+  position: fixed;
+  z-index: 45;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink-1) 80%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.theme-toggle,
+.theme-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s, box-shadow 0.3s;
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  color: var(--white);
+}
+.theme-toggle:hover,
+.theme-dot:hover {
+  border-color: var(--white);
+}
+.theme-dot {
+  position: relative;
+  overflow: hidden;
+}
+/* Кружок темы: слева её фон, справа её текст. */
+.theme-dot > span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--dot-bg) 50%, var(--dot-fg) 50%);
+}
+.theme-dot[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--black), 0 0 0 3px var(--white);
+}
+.theme-dots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s;
+}
+.theme-switch.is-open .theme-dots {
+  max-height: 120px;
+  opacity: 1;
+}
+@media (max-width: 767px) {
+  .theme-switch {
+    top: auto;
+    bottom: 16px;
+    transform: none;
+  }
+}
+/* Плавная смена темы: класс ставится на время переключения. */
+html.theme-anim,
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, fill 0.5s ease !important;
 }
 
 /* Контакты и форма */
@@ -543,7 +587,7 @@ body::after {
 }
 .field input::placeholder,
 .field textarea::placeholder {
-  color: #555;
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
 }
 .field input:focus,
 .field textarea:focus {
@@ -572,7 +616,7 @@ body::after {
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 28px 24px 32px;
-  background: rgb(255 255 255 / 0.02);
+  background: color-mix(in srgb, var(--white) 2%, transparent);
   backdrop-filter: blur(6px);
 }
 @media (min-width: 768px) {

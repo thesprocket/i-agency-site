@@ -6,11 +6,11 @@
  */
 import { SLOGAN, SLOGAN_STEP, buildSloganLoop } from "../src/lib/sloganLoop";
 
-type Fake = { scaleX: number; color: string; transformOrigin: string };
+type Fake = { scaleX: number; "--hl": number; transformOrigin: string };
 const words = SLOGAN.flat().filter((t) => t.hl);
 const parts = words.map(() => ({
-  bg: { scaleX: 0, color: "", transformOrigin: "" } as Fake,
-  text: { scaleX: 1, color: "#fff", transformOrigin: "" } as Fake,
+  bg: { scaleX: 0, "--hl": 0, transformOrigin: "" } as Fake,
+  text: { scaleX: 1, "--hl": 0, transformOrigin: "" } as Fake,
 }));
 const elements = parts.map(
   (p) =>

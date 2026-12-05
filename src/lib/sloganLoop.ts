@@ -1,7 +1,7 @@
 import gsap from "gsap";
 
 /**
- * Слоган по строкам; слова с `hl: true` по очереди «выделяются» белой плашкой,
+ * Слоган по строкам; слова с `hl: true` по очереди «выделяются» плашкой цвета текста,
  * знаки препинания и пробелы — нет.
  */
 export const SLOGAN: { text: string; hl: boolean }[][] = [
@@ -30,7 +30,7 @@ export const SLOGAN_STEP = SLOGAN_TIMING.in + SLOGAN_TIMING.hold + SLOGAN_TIMING
 
 /**
  * Зацикленная анимация выделения. words — элементы `.js-word` в порядке чтения;
- * внутри каждого `.word-bg` (белая плашка) и `.word-text` (текст).
+ * внутри каждого `.word-bg` (плашка цвета текста) и `.word-text` (текст).
  */
 export function buildSloganLoop(words: HTMLElement[]) {
   const tl = gsap.timeline({ repeat: -1 });
@@ -42,11 +42,11 @@ export function buildSloganLoop(words: HTMLElement[]) {
 
     tl.set(bg, { transformOrigin: "0% 50%" }, start);
     tl.fromTo(bg, { scaleX: 0 }, { scaleX: 1, duration: SLOGAN_TIMING.in, ease: "power3.out" }, start);
-    tl.to(text, { color: "#000", duration: SLOGAN_TIMING.in * 0.6, ease: "none" }, start + SLOGAN_TIMING.in * 0.2);
+    tl.to(text, { "--hl": 1, duration: SLOGAN_TIMING.in * 0.6, ease: "none" }, start + SLOGAN_TIMING.in * 0.2);
 
     tl.set(bg, { transformOrigin: "100% 50%" }, outAt);
     tl.to(bg, { scaleX: 0, duration: SLOGAN_TIMING.out, ease: "power3.in" }, outAt);
-    tl.to(text, { color: "#fff", duration: SLOGAN_TIMING.out * 0.6, ease: "none" }, outAt + SLOGAN_TIMING.out * 0.2);
+    tl.to(text, { "--hl": 0, duration: SLOGAN_TIMING.out * 0.6, ease: "none" }, outAt + SLOGAN_TIMING.out * 0.2);
   });
   // Цикл ровно words.length шагов, без лишней паузы в конце.
   tl.set({}, {}, words.length * SLOGAN_STEP);

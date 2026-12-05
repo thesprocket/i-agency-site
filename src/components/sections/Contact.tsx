@@ -4,14 +4,18 @@ import dynamic from "next/dynamic";
 import { CONTACTS } from "@/lib/content";
 import Quiz from "@/components/sections/Quiz";
 
-const ContactOrb = dynamic(() => import("@/components/three/ContactOrb"), { ssr: false });
+const ContactParticles = dynamic(() => import("@/components/three/ContactParticles"), { ssr: false });
 
 export default function Contact() {
   return (
     <section id="contact" className="section relative overflow-hidden">
-      {/* Капля жидкого серебра справа, на заднем плане: чуть дальше, чем текст. */}
+      {/* Сфера из частиц справа, на заднем плане; на десктопе держится в экране при прокрутке. */}
       <div className="contact-orb" aria-hidden>
-        <ContactOrb />
+        <div className="contact-orb-pin">
+          <div>
+            <ContactParticles />
+          </div>
+        </div>
       </div>
       <div className="contact-text relative z-10 flex max-w-[680px] flex-col items-start text-left">
         <p className="reveal font-mono mb-6 text-[11px] uppercase tracking-[0.22em] text-[var(--muted)]">

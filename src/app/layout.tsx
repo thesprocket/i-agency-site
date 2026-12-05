@@ -3,6 +3,8 @@ import { JetBrains_Mono, Manrope, Unbounded } from "next/font/google";
 import "./globals.css";
 import { PHONE } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
+import { THEME_INIT_SCRIPT } from "@/lib/themes";
+import ThemeSwitcher from "@/components/ThemeSwitcher";
 
 const display = Unbounded({
   variable: "--font-display-face",
@@ -44,15 +46,20 @@ const ORG_JSON_LD = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
-  colorScheme: "dark",
+  themeColor: "#e9ecef",
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru" className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`}>
+    // suppressHydrationWarning: скрипт темы меняет data-theme у <html> до гидратации.
+    <html lang="ru" className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         {children}
+        <ThemeSwitcher />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSON_LD) }}
