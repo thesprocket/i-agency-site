@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Manrope, Unbounded } from "next/font/google";
 import "./globals.css";
+import { PHONE } from "@/lib/content";
+import { SITE_URL } from "@/lib/site";
 
 const display = Unbounded({
   variable: "--font-display-face",
@@ -19,9 +21,26 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "I-agency — веб-студия: дизайн, 3D, разработка",
   description:
-    "I-agency делает иммерсивные сайты с 3D и продуманными деталями. Три человека, одна команда.",
+    "I-agency делает иммерсивные сайты с 3D и продуманными деталями: дизайн, анимация и код в одной команде.",
+  openGraph: {
+    type: "website",
+    locale: "ru_RU",
+    siteName: "I-agency",
+  },
+};
+
+/** Микроразметка Organization для поисковиков. */
+const ORG_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "I-agency",
+  url: SITE_URL,
+  logo: `${SITE_URL}/brand/i-agency-mark-black.svg`,
+  telephone: PHONE.href.replace("tel:", ""),
+  description: "Веб-студия: дизайн, 3D и разработка сайтов.",
 };
 
 export const viewport: Viewport = {
@@ -32,7 +51,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ru" className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSON_LD) }}
+        />
+      </body>
     </html>
   );
 }

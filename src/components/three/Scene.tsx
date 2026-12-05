@@ -96,58 +96,16 @@ function boxUV(p: number[], normals: THREE.BufferAttribute | THREE.InterleavedBu
 }
 
 /**
- * Фактура шлифованного серебра: тысячи тонких горизонтальных рисок разной длины и яркости.
- * Генерируется в браузере один раз (детерминированный шум — одинаково у всех).
- */
-let brushed: THREE.CanvasTexture | null = null;
-function brushedTexture(): THREE.CanvasTexture {
-  if (brushed) return brushed;
-  const size = 1024;
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "rgb(150,150,150)";
-  g.fillRect(0, 0, size, size);
-  let seed = 1337;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 16000; i++) {
-    const y = rnd() * size;
-    const x = rnd() * size;
-    const len = 60 + rnd() * 520;
-    const v = Math.round(95 + rnd() * 120);
-    g.strokeStyle = `rgba(${v},${v},${v},${0.12 + rnd() * 0.38})`;
-    g.lineWidth = 0.5 + rnd() * 1.3;
-    for (const dx of [0, -size]) {
-      g.beginPath();
-      g.moveTo(x + dx, y);
-      g.lineTo(x + dx + len, y + (rnd() - 0.5) * 0.8);
-      g.stroke();
-    }
-  }
-  brushed = new THREE.CanvasTexture(c);
-  brushed.wrapS = brushed.wrapT = THREE.RepeatWrapping;
-  brushed.colorSpace = THREE.NoColorSpace;
-  brushed.anisotropy = 8;
-  return brushed;
-}
-
-/**
- * Серебро с металлической фактурой: шлифовка (риски в roughness и bump),
- * анизотропный блик вдоль рисок, тонкий лак сверху. Палитра — нейтральные серые.
+ * Полированное серебро (по просьбе руководителя вместо шлифованного): гладкий металл
+ * с зеркальными отражениями студийного света и тонким лаком сверху. Палитра — нейтральные серые.
  */
 function makeSilver() {
-  const tex = brushedTexture();
   return new THREE.MeshPhysicalMaterial({
-    color: "#e9e9eb",
+    color: "#ececee",
     metalness: 1,
-    roughness: 0.62,
-    roughnessMap: tex,
-    bumpMap: tex,
-    bumpScale: 0.35,
-    anisotropy: 0.65,
-    anisotropyRotation: 0,
-    clearcoat: 0.35,
-    clearcoatRoughness: 0.08,
+    roughness: 0.14,
+    clearcoat: 1,
+    clearcoatRoughness: 0.04,
     envMapIntensity: 0,
     side: THREE.DoubleSide, // во время «прорисовки» срез открыт — видна внутренняя стенка
   });
@@ -254,17 +212,13 @@ function World({ onReady }: { onReady: (api: SceneApi) => void }) {
         <Lightformer form="rect" intensity={3} position={[-6, 0.5, 1.5]} scale={[0.8, 14, 1]} />
         <Lightformer form="rect" intensity={2} position={[6, -0.5, -1]} scale={[0.6, 14, 1]} />
         {/* Фронтальный софтбокс сдвинут вверх: по лицевым граням идёт градиент «хрома». */}
-        <Lightformer form="rect" intensity={1.1} position={[0, 3.2, 8]} scale={[14, 4, 1]} />
-        <Lightformer form="rect" intensity={0.15} position={[0, -2, 9]} scale={[14, 3, 1]} />
+        <Lightformer form="rect" intensity={2} position={[0, 3.2, 8]} scale={[14, 4, 1]} />
+        <Lightformer form="rect" intensity={0.5} position={[0, -2, 9]} scale={[14, 3, 1]} />
         <Lightformer form="rect" intensity={2.5} position={[0, -3, -6]} scale={[10, 0.6, 1]} />
-        {/* Блик, который пробегает по металлу в интро. */}
-        <Lightformer
-          ref={glint}
-          form="rect"
-          intensity={9}
-          position={[-12, 0, 5]}
-          scale={[0.9, 16, 1]}
-        />
+        {/* Блик интро выключен (intensity 0): на плоских зеркальных гранях любой бегущий блик
+            отражается сразу всей гранью и даёт вспышку — это и было «мерцание». Объект оставлен,
+            потому что его ждёт SceneApi. */}
+        <Lightformer ref={glint} form="rect" intensity={0} position={[-12, 0, 5]} scale={[1, 1, 1]} />
       </Environment>
     </>
   );

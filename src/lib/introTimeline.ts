@@ -15,12 +15,14 @@ type Dom = {
  * Раскадровка интро (≈4.3 с до перехода в hero). Знак — модель logo-silver.glb:
  * часть 1 — палка «I», часть 2 — «Λ» (вторая и третья палки с общим верхом).
  * 0.35  сверху вниз прорисовывается палка «I»
- * 1.05  «I» дважды мигает, как текстовый курсор
+ * 1.05  пауза: «I» стоит, курсор под знаком мигает (мигание самой палки убрано — давало мерцание)
  * 1.95  сверху вниз прорисовывается «Λ» — обе ноги одновременно от общей вершины
- * 2.9   по металлу пробегает блик
  * 3.1   печатается «I-agency»
  * 4.3   интро уходит, логотип занимает место в hero, проявляется интерфейс
  */
+/** Момент, когда интро заканчивается и начинается переход в hero. */
+export const INTRO_HERO_AT = 4.3;
+
 export function buildIntroTimeline(api: SceneApi, dom: Dom, onDone: () => void) {
   const { parts, camera, glint } = api;
   const q = gsap.utils.selector(dom.root);
@@ -44,15 +46,13 @@ export function buildIntroTimeline(api: SceneApi, dom: Dom, onDone: () => void) 
   tl.to(motion, { env: 1, duration: 0.6, ease: "power2.out" }, 0.1);
   tl.to(camera.position, { x: 0, y: 0, z: 7, duration: 4.2, ease: "power1.inOut" }, 0);
 
-  // 1. Палка «I» прорисовывается сверху вниз и мигает, как курсор.
+  // 1. Палка «I» прорисовывается сверху вниз.
   tl.to(motion.reveal, { 0: 1, duration: 0.6, ease: "power2.out" }, 0.35);
-  [1.05, 1.3, 1.55, 1.8].forEach((t, k) => tl.set(parts[0], { visible: k % 2 === 1 }, t));
 
   // 2. «Λ» прорисовывается сверху вниз — обе ноги от общей вершины.
   tl.to(motion.reveal, { 1: 1, duration: 0.8, ease: "power2.out" }, 1.95);
 
-  // 3. Блик по металлу.
-  tl.to(glint.position, { x: 12, duration: 0.8, ease: "power2.inOut" }, 2.9);
+  // 3. Бегущего блика нет: на полированных плоских гранях он вспыхивал всей гранью (мерцание).
 
   // 4. Печатаем название.
   const typing = { n: 0 };

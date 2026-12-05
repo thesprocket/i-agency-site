@@ -1,0 +1,49 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { CONTACTS } from "@/lib/content";
+
+const ContactOrb = dynamic(() => import("@/components/three/ContactOrb"), { ssr: false });
+
+export default function Contact() {
+  return (
+    <section id="contact" className="section relative overflow-hidden">
+      {/* Капля жидкого серебра справа, на заднем плане: чуть дальше, чем текст. */}
+      <div className="contact-orb" aria-hidden>
+        <ContactOrb />
+      </div>
+      <div className="contact-text relative z-10 flex max-w-[680px] flex-col items-start text-left">
+        <p className="reveal font-mono mb-6 text-[11px] uppercase tracking-[0.22em] text-[var(--muted)]">
+          <span className="text-white">04</span> / Контакты
+        </p>
+        <h1 className="reveal font-display text-[clamp(36px,6vw,96px)] font-medium leading-[0.98] tracking-[-0.04em]">
+          Обсудим
+          <br />
+          ваш проект?
+        </h1>
+        <p className="reveal mt-8 max-w-[40ch] text-[15px] leading-relaxed text-[var(--muted)] md:text-base">
+          Расскажите о задаче в паре предложений. Ответим в течение дня и предложим, как сделать сайт, который
+          захочется забрать себе.
+        </p>
+        <ul className="reveal mt-12 w-full border-t border-[var(--line)] text-left">
+          {CONTACTS.map((c) => (
+            <li key={c.label} className="border-b border-[var(--line)]">
+              <a
+                href={c.href}
+                target={c.href.startsWith("http") ? "_blank" : undefined}
+                rel="noreferrer"
+                className="contact-row group"
+              >
+                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--muted)]">{c.label}</span>
+                <span className="font-display text-[17px] font-medium tracking-[-0.01em] md:text-[20px]">{c.value}</span>
+                <span className="service-arrow" aria-hidden>
+                  ↗
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

@@ -1,24 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import gsap from "gsap";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SceneApi } from "@/components/three/Scene";
-import { buildIntroTimeline } from "@/lib/introTimeline";
+import { INTRO_HERO_AT, buildIntroTimeline } from "@/lib/introTimeline";
 import { SLOGAN, buildSloganLoop } from "@/lib/sloganLoop";
-import Cursor from "@/components/Cursor";
-import LogoMark from "@/components/LogoMark";
 import Magnetic from "@/components/Magnetic";
 import LoadBadge from "@/components/LoadBadge";
+import Header from "@/components/Header";
 
 const Scene = dynamic(() => import("@/components/three/Scene"), { ssr: false });
-
-const NAV = [
-  { href: "#services", label: "Услуги" },
-  { href: "#work", label: "Кейсы" },
-  { href: "#process", label: "Процесс" },
-  { href: "#contact", label: "Контакты" },
-];
 
 const SEEN_KEY = "ia-intro-seen";
 
@@ -77,7 +70,9 @@ export default function Experience() {
       } else if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         tl.progress(1);
       } else if (seen) {
-        tl.timeScale(4); // повторный визит: короткая версия
+        // Повторный визит (например, возврат с другой страницы): интро не повторяем,
+        // знак уже прорисован, сразу плавный переход в hero.
+        tl.seek(INTRO_HERO_AT, false);
       }
     }, root);
 
@@ -96,12 +91,10 @@ export default function Experience() {
   const skip = () => tlRef.current?.progress(1);
 
   return (
-    <div ref={root} className="relative">
+    <div ref={root} className={done ? "relative" : "relative h-svh overflow-hidden"}>
       <div className="stage fixed inset-0" aria-hidden>
         <Scene onReady={onReady} />
       </div>
-
-      <Cursor />
 
       {/* Интро: название печатается под логотипом. */}
       <div ref={overlay} className="pointer-events-none fixed inset-0 z-20" aria-hidden>
@@ -127,22 +120,7 @@ export default function Experience() {
         </button>
       )}
 
-      <header className="js-fade fixed inset-x-0 top-0 z-10 flex items-center justify-between px-6 py-5 md:px-10 md:py-7">
-        <a href="#" className="flex items-center gap-3" aria-label="I-agency, на главную">
-          <LogoMark className="h-7 w-auto" />
-          <span className="font-display text-[15px] font-medium tracking-[-0.01em]">I-agency</span>
-        </a>
-        <nav className="hidden items-center gap-9 text-sm text-[var(--muted)] md:flex">
-          {NAV.map((n) => (
-            <a key={n.href} href={n.href} className="link-u transition-colors hover:text-white">
-              {n.label}
-            </a>
-          ))}
-        </nav>
-        <Magnetic href="#contact" className="btn-ghost">
-          Обсудить проект
-        </Magnetic>
-      </header>
+      <Header intro />
 
       <main className="relative z-10">
         <section className="flex min-h-svh flex-col justify-end px-6 pb-32 md:justify-center md:px-10 md:pb-0">
@@ -168,21 +146,22 @@ export default function Experience() {
             ))}
           </h1>
           <p className="js-fade mt-7 max-w-[34ch] text-[15px] leading-relaxed text-[var(--muted)] md:mt-9 md:text-lg">
-            Иммерсивный дизайн, 3D и чистый код. Три человека, одна команда и сайт, которым хочется
+            Иммерсивный дизайн, 3D и чистый код. Одна команда от идеи до запуска и сайт, которым хочется
             хвастаться.
           </p>
           <div className="js-fade mt-9 flex flex-wrap items-center gap-3 md:mt-11">
-            <Magnetic href="#contact" className="btn-primary">
+            <Magnetic href="/contact" className="btn-primary">
               Обсудить проект <span aria-hidden>→</span>
             </Magnetic>
-            <a href="#work" className="btn-ghost">
+            <Link href="/work" className="btn-ghost">
               Смотреть кейсы
-            </a>
+            </Link>
           </div>
         </section>
 
-        <div className="js-fade font-mono pointer-events-none fixed inset-x-0 bottom-0 flex items-end justify-between px-6 pb-6 text-[11px] uppercase tracking-[0.2em] text-[var(--muted)] md:px-10">
-          <span className="scroll-cue">Листайте</span>
+        <div
+          className="js-fade font-mono pointer-events-none fixed inset-x-0 bottom-0 z-10 flex items-end justify-between px-6 pb-6 text-[11px] uppercase tracking-[0.2em] text-[var(--muted)] md:px-10">
+          <span className="hidden sm:inline">Дизайн · 3D · Разработка</span>
           {done && <LoadBadge />}
         </div>
       </main>

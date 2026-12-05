@@ -1,12 +1,13 @@
 "use client";
 
 import gsap from "gsap";
+import Link from "next/link";
 import { useEffect, useRef, type AnchorHTMLAttributes } from "react";
 
-type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { strength?: number };
+type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; strength?: number };
 
-/** Ссылка-кнопка, которая «притягивается» к курсору. */
-export default function Magnetic({ strength = 0.35, children, className, ...rest }: Props) {
+/** Ссылка-кнопка (внутренний переход через next/link), которая «притягивается» к курсору. */
+export default function Magnetic({ strength = 0.35, children, className, href, ...rest }: Props) {
   const ref = useRef<HTMLAnchorElement>(null);
   const inner = useRef<HTMLSpanElement>(null);
 
@@ -45,10 +46,10 @@ export default function Magnetic({ strength = 0.35, children, className, ...rest
   }, [strength]);
 
   return (
-    <a ref={ref} className={className} {...rest}>
+    <Link ref={ref} href={href} className={className} {...rest}>
       <span ref={inner} className="inline-flex items-center gap-2">
         {children}
       </span>
-    </a>
+    </Link>
   );
 }
