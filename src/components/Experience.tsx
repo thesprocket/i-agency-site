@@ -5,7 +5,8 @@ import Link from "next/link";
 import gsap from "gsap";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SceneApi } from "@/components/three/Scene";
-import { INTRO_HERO_AT, buildIntroTimeline } from "@/lib/introTimeline";
+import { buildIntroTimeline } from "@/lib/introTimeline";
+import { layoutCaption } from "@/lib/introCaption";
 import { SLOGAN, buildSloganLoop } from "@/lib/sloganLoop";
 import Magnetic from "@/components/Magnetic";
 import LoadBadge from "@/components/LoadBadge";
@@ -20,6 +21,9 @@ export default function Experience() {
   const overlay = useRef<HTMLDivElement>(null);
   const typed = useRef<HTMLSpanElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
+  const caption = useRef<HTMLDivElement>(null);
+  const capLogo = useRef<HTMLSpanElement>(null);
+  const capWord = useRef<HTMLSpanElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const [api, setApi] = useState<SceneApi | null>(null);
   const [done, setDone] = useState(false);
@@ -40,22 +44,29 @@ export default function Experience() {
   }, [done]);
 
   useEffect(() => {
-    if (!api || !root.current || !overlay.current || !typed.current || !counter.current) return;
+    if (!api || !root.current || !overlay.current || !typed.current || !counter.current || !caption.current || !capLogo.current || !capWord.current) return;
 
     const dom = {
       root: root.current,
       overlay: overlay.current,
       typed: typed.current,
       counter: counter.current,
+      caption: caption.current,
     };
+    const lock = layoutCaption(caption.current, capLogo.current, capWord.current);
 
     const ctx = gsap.context(() => {
-      const tl = buildIntroTimeline(api, dom, () => {
-        setDone(true);
-        try {
-          sessionStorage.setItem(SEEN_KEY, "1");
-        } catch {}
-      });
+      const tl = buildIntroTimeline(
+        api,
+        dom,
+        () => {
+          setDone(true);
+          try {
+            sessionStorage.setItem(SEEN_KEY, "1");
+          } catch {}
+        },
+        lock,
+      );
       tlRef.current = tl;
 
       let seen = false;
@@ -72,7 +83,7 @@ export default function Experience() {
       } else if (seen) {
         // Повторный визит (например, возврат с другой страницы): интро не повторяем,
         // знак уже прорисован, сразу плавный переход в hero.
-        tl.seek(INTRO_HERO_AT, false);
+        tl.seek("hero", false);
       }
     }, root);
 
@@ -96,11 +107,17 @@ export default function Experience() {
         <Scene onReady={onReady} />
       </div>
 
-      {/* Интро: название печатается под логотипом. */}
+      {/* Интро: знак встаёт в строку, справа печатается название. */}
       <div ref={overlay} className="pointer-events-none fixed inset-0 z-20" aria-hidden>
-        <div className="font-display absolute left-1/2 top-[77%] -translate-x-1/2 whitespace-nowrap text-[clamp(26px,4.2vw,56px)] font-medium tracking-[-0.02em]">
-          <span ref={typed} />
-          <span className="caret" />
+        <div ref={caption} className="intro-cap font-display">
+          <span ref={capLogo} className="cap-logo" />
+          <span ref={capWord} className="cap-word">
+            <span className="cap-sizer">I-agency</span>
+            <span className="cap-live">
+              <span ref={typed} />
+              <span className="caret" />
+            </span>
+          </span>
         </div>
         <div className="font-mono absolute bottom-6 left-6 text-[11px] uppercase tracking-[0.2em] text-[var(--muted)] md:left-10">
           I-agency / digital studio

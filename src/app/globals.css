@@ -107,6 +107,37 @@ body::after {
   padding-right: 0.04em;
 }
 
+/* Подпись интро — вариант «Строка»: знак слева, «I-agency» справа, знак в 2 раза выше заглавной.
+   Место знака .cap-logo размечается в JS по метрикам шрифта (src/lib/introCaption.ts),
+   туда же встаёт 3D-знак. Сдвиг по центру делает GSAP (introTimeline). */
+.intro-cap {
+  --L: min(49.8vh, 57.5vw);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  white-space: nowrap;
+  font-size: min(calc(var(--L) * 0.38), 10vw);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.cap-logo { display: block; flex: none; }
+.cap-word { position: relative; display: inline-block; }
+.cap-sizer { visibility: hidden; }
+.cap-live { position: absolute; left: 0; top: 0; white-space: nowrap; }
+/* Курсор-слеш: та же толщина и тот же наклон, что у слешей знака, высота — как у заглавной. */
+.intro-cap .caret {
+  width: calc(var(--cap-h) * 0.1297);
+  height: var(--cap-h);
+  margin-left: 0.14em;
+  vertical-align: baseline;
+  transform: skewX(-16.72deg);
+  transform-origin: 0 100%;
+}
+
 /* Курсор ввода, который мигает после названия. */
 .caret {
   display: inline-block;

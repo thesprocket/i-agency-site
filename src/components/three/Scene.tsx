@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { LOGO_BOX } from "@/lib/logoGeometry";
+import { LOGO_BOX, LOGO_DEPTH, LOGO_H } from "@/lib/logoGeometry";
 import { makeLogoGeometries } from "@/lib/logoMesh";
 import { motion } from "@/lib/motion";
 
@@ -70,13 +70,25 @@ function World({ onReady }: { onReady: (api: SceneApi) => void }) {
     const heroScale = wide
       ? Math.min(0.7, (vp.width * 0.34) / LOGO_W)
       : Math.min(0.32, (vp.width * 0.62) / LOGO_W);
+    // Сборка с подписью: знак уменьшается и встаёт на место, отмеченное в DOM.
+    const k = motion.lock;
+    // Лицевая грань знака ближе к камере, чем плоскость z = 0, по которой считается viewport,
+    // поэтому на экране она чуть крупнее. Делим масштаб и смещение на это увеличение,
+    // чтобы лицевая грань встала точно в размеченное место подписи.
+    const rawScale = (motion.lockH * vp.height) / LOGO_H;
+    const camZ = state.camera.position.z;
+    const near = camZ / (camZ - (LOGO_DEPTH / 2) * rawScale);
+    const lockScale = motion.lockH > 0 ? rawScale / near : introScale;
+    const startX = (((motion.lockX + motion.capShift) * vp.width) / near) * k;
+    const startY = ((motion.lockY * vp.height) / near) * k;
+    const startScale = lerp(introScale, lockScale, k);
     const m = motion.heroMix;
     hero.current.position.set(
-      (wide ? vp.width * 0.25 : 0) * m,
-      (wide ? 0 : vp.height * 0.27) * m,
+      lerp(startX, wide ? vp.width * 0.25 : 0, m),
+      lerp(startY, wide ? 0 : vp.height * 0.27, m),
       0,
     );
-    hero.current.scale.setScalar(lerp(introScale, heroScale, m));
+    hero.current.scale.setScalar(lerp(startScale, heroScale, m));
 
     // Свет и «прорисовка»: срез идёт сверху вниз в локальных координатах модели.
     meshes.current.forEach((mesh, i) => {
