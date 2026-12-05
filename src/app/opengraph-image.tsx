@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { LOGO_BOX, LOGO_OUTLINES } from "@/lib/logoShape";
+import { LOGO_BOX, LOGO_OUTLINES } from "@/lib/logoGeometry";
 
 export const alt = "I-agency — веб-студия: дизайн, 3D, разработка";
 export const size = { width: 1200, height: 630 };

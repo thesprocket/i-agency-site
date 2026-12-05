@@ -1,4 +1,4 @@
-import { LOGO_BOX, LOGO_OUTLINES } from "@/lib/logoShape";
+import { LOGO_BOX, LOGO_OUTLINES } from "@/lib/logoGeometry";
 
 const S = 100; // масштаб: единицы модели → пиксели viewBox
 const PAD = 4;
@@ -11,7 +11,7 @@ const VIEWBOX = [
 
 type Props = { className?: string; title?: string };
 
-/** Плоский знак I-agency — контур лицевой грани 3D-модели logo-silver.glb. Цвет — currentColor. */
+/** Плоский знак I-agency «///» — та же геометрия, что у 3D-знака. Цвет — currentColor. */
 export default function LogoMark({ className, title = "I-agency" }: Props) {
   return (
     <svg viewBox={VIEWBOX} className={className} fill="currentColor" role="img" aria-label={title}>

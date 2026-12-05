@@ -1,18 +1,15 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer, useGLTF } from "@react-three/drei";
+import { Environment, Lightformer } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { LOGO_BOX } from "@/lib/logoShape";
+import { LOGO_BOX } from "@/lib/logoGeometry";
+import { makeLogoGeometries } from "@/lib/logoMesh";
 import { motion } from "@/lib/motion";
 
-/** Готовая модель знака. Её форма не меняется — только материал и свет наши. */
-const MODEL_URL = "/models/logo-silver.glb";
-useGLTF.preload(MODEL_URL);
-
 export type SceneApi = {
-  /** Части знака слева направо: [палка «I», «Λ»]. */
+  /** Три слеша «///» слева направо. */
   parts: THREE.Mesh[];
   camera: THREE.PerspectiveCamera;
   glint: THREE.Object3D;
@@ -23,77 +20,6 @@ const LOGO_W = LOGO_BOX.maxX - LOGO_BOX.minX;
 const TOP = LOGO_BOX.maxY;
 const BOTTOM = LOGO_BOX.minY;
 const { damp, lerp } = THREE.MathUtils;
-
-/**
- * Делит геометрию модели на связные части (палка и «Λ»),
- * каждая часть — отдельная геометрия, отсортированы слева направо.
- */
-function splitParts(source: THREE.BufferGeometry): THREE.BufferGeometry[] {
-  const geo = source.index ? source.toNonIndexed() : source;
-  const pos = geo.getAttribute("position");
-  const nor = geo.getAttribute("normal");
-  const triCount = pos.count / 3;
-
-  const parent = [...Array(triCount).keys()];
-  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
-  const owner = new Map<string, number>();
-  for (let t = 0; t < triCount; t++) {
-    for (let k = 0; k < 3; k++) {
-      const v = t * 3 + k;
-      const key = `${pos.getX(v).toFixed(5)},${pos.getY(v).toFixed(5)},${pos.getZ(v).toFixed(5)}`;
-      const o = owner.get(key);
-      if (o === undefined) owner.set(key, t);
-      else parent[find(t)] = find(o);
-    }
-  }
-
-  const groups = new Map<number, number[]>();
-  for (let t = 0; t < triCount; t++) {
-    const r = find(t);
-    groups.set(r, [...(groups.get(r) ?? []), t]);
-  }
-
-  return [...groups.values()]
-    .map((tris) => {
-      const p: number[] = [];
-      const n: number[] = [];
-      for (const t of tris) {
-        for (let k = 0; k < 3; k++) {
-          const v = t * 3 + k;
-          p.push(pos.getX(v), pos.getY(v), pos.getZ(v));
-          if (nor) n.push(nor.getX(v), nor.getY(v), nor.getZ(v));
-        }
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-      if (nor) g.setAttribute("normal", new THREE.Float32BufferAttribute(n, 3));
-      else g.computeVertexNormals();
-      g.setAttribute("uv", new THREE.Float32BufferAttribute(boxUV(p, g.getAttribute("normal")), 2));
-      g.computeBoundingBox();
-      return g;
-    })
-    .sort((a, b) => a.boundingBox!.min.x - b.boundingBox!.min.x);
-}
-
-/**
- * В модели нет UV — проецируем по доминирующей оси нормали (box mapping),
- * чтобы на каждую грань легла фактура без растяжений.
- */
-function boxUV(p: number[], normals: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
-  const UV_SCALE = 0.55;
-  const uv: number[] = [];
-  for (let v = 0; v < p.length / 3; v++) {
-    const t = v - (v % 3); // нормаль первой вершины треугольника — грань плоская
-    const nx = Math.abs(normals.getX(t));
-    const ny = Math.abs(normals.getY(t));
-    const nz = Math.abs(normals.getZ(t));
-    const [x, y, z] = [p[v * 3], p[v * 3 + 1], p[v * 3 + 2]];
-    if (nz >= nx && nz >= ny) uv.push(x * UV_SCALE, y * UV_SCALE);
-    else if (nx >= ny) uv.push(z * UV_SCALE, y * UV_SCALE);
-    else uv.push(x * UV_SCALE, z * UV_SCALE);
-  }
-  return uv;
-}
 
 /**
  * Полированное серебро (по просьбе руководителя вместо шлифованного): гладкий металл
@@ -112,14 +38,7 @@ function makeSilver() {
 }
 
 function World({ onReady }: { onReady: (api: SceneApi) => void }) {
-  const { scene } = useGLTF(MODEL_URL);
-  const parts = useMemo(() => {
-    let mesh: THREE.Mesh | undefined;
-    scene.traverse((o) => {
-      if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh;
-    });
-    return mesh ? splitParts(mesh.geometry) : [];
-  }, [scene]);
+  const parts = useMemo(() => makeLogoGeometries(), []);
 
   const meshes = useRef<THREE.Mesh[]>([]);
   const hero = useRef<THREE.Group>(null!);
