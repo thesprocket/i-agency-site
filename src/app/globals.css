@@ -565,3 +565,65 @@ body::after {
   opacity: 0 !important;
   transition: opacity 0.5s;
 }
+
+/* Квиз «Какой сайт вам нужен» (src/components/sections/Quiz.tsx). */
+.quiz {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px 24px 32px;
+  background: rgb(255 255 255 / 0.02);
+  backdrop-filter: blur(6px);
+}
+@media (min-width: 768px) {
+  .quiz { padding: 36px 40px 40px; }
+}
+.quiz-top { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
+.quiz-back {
+  font-size: 13px;
+  color: var(--muted);
+  transition: color 0.3s;
+}
+.quiz-back:hover { color: var(--white); }
+.quiz-bar { height: 1px; margin: 14px 0 28px; background: var(--line); overflow: hidden; }
+.quiz-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--white);
+  transform-origin: 0 50%;
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.quiz-title {
+  font-size: clamp(22px, 2.6vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.quiz-hint { margin-top: 12px; max-width: 46ch; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.quiz-options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.quiz-option {
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  text-align: left;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+.quiz-option:hover { border-color: var(--white); }
+.quiz-option.is-on { background: var(--white); color: var(--black); border-color: var(--white); }
+.quiz-summary { margin-top: 20px; border-top: 1px solid var(--line); }
+.quiz-summary > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+@media (min-width: 768px) {
+  .quiz-summary > div { grid-template-columns: 1fr 1fr; gap: 16px; }
+}
+.quiz-summary dt { color: var(--muted); }
+.quiz-note { margin-top: 18px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.quiz-code { white-space: nowrap; border-bottom: 2px solid var(--white); }
+.quiz-honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }

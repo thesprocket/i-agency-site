@@ -1,12 +1,30 @@
 /**
- * Приём заявок с формы «Контакты». Заявка уходит в Telegram-чат через бота.
- * Нужны переменные окружения (файл .env.local, пример в .env.example):
+ * Приём брифа из квиза. Бриф обезличен: только ответы на вопросы, без имени и контактов.
+ * Сервер присваивает брифу номер (например, IA-4821) и отправляет его в Telegram-чат через бота.
+ * Клиент потом сам пишет нам в Telegram или на почту и называет этот номер.
+ *
+ * Переменные окружения (файл .env.local, пример в .env.example):
  *   TELEGRAM_BOT_TOKEN — токен бота от @BotFather
- *   TELEGRAM_CHAT_ID   — id чата или пользователя, куда слать заявки
- * Без них форма отвечает ошибкой, и посетитель видит номер телефона.
+ *   TELEGRAM_CHAT_ID   — id чата, куда слать брифы (свой id можно узнать у @userinfobot;
+ *                        перед этим нужно написать боту /start, иначе бот не сможет вам писать)
+ * Без них (или если Telegram не ответил) номер не выдаётся: клиент всё равно отправит бриф сам —
+ * полный текст брифа подставляется в его сообщение.
  */
+import { randomInt } from "node:crypto";
+import { briefText, validateAnswers } from "@/lib/quiz";
 
-const clip = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+// Простая защита от спама: не больше 5 брифов с одного адреса за 10 минут (в памяти, адреса не сохраняются).
+const WINDOW_MS = 10 * 60 * 1000;
+const LIMIT = 5;
+const hits = new Map<string, number[]>();
+function limited(ip: string) {
+  const now = Date.now();
+  const list = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  list.push(now);
+  hits.set(ip, list);
+  if (hits.size > 5000) hits.clear();
+  return list.length > LIMIT;
+}
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -16,32 +34,35 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "bad_json" }, { status: 400 });
   }
 
-  // Бот заполнил скрытое поле — делаем вид, что всё хорошо.
-  if (clip(body.company, 100)) return Response.json({ ok: true });
+  // Скрытое поле: живой человек его не видит и не заполняет.
+  if (typeof body.company === "string" && body.company.trim()) return Response.json({ ok: true, code: "IA-0000" });
 
-  const name = clip(body.name, 100);
-  const contact = clip(body.contact, 150);
-  const type = clip(body.type, 60);
-  const message = clip(body.message, 3000);
-  if (!name || !contact) return Response.json({ ok: false, error: "required" }, { status: 400 });
+  const answers = validateAnswers(body.answers);
+  if (!answers) return Response.json({ ok: false, error: "bad_answers" }, { status: 400 });
 
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  if (limited(ip)) return Response.json({ ok: false, error: "too_many" }, { status: 429 });
+
+  const code = `IA-${randomInt(1000, 10000)}`;
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) {
-    console.warn("[lead] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID не заданы, заявка не отправлена:", { name, contact, type });
-    return Response.json({ ok: false, error: "not_configured" }, { status: 503 });
+    console.warn("[brief] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID не заданы — бриф не отправлен в бота:", code);
+    return Response.json({ ok: false, error: "not_configured" });
   }
-
-  const text = [`Новая заявка с сайта I-agency`, ``, `Имя: ${name}`, `Связь: ${contact}`, `Тип: ${type || "—"}`, ``, message || "(без описания)"].join("\n");
 
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: `${briefText(answers, code)}\n\nКлиент напишет вам сам и назовёт номер ${code}.`,
+      disable_web_page_preview: true,
+    }),
   });
   if (!res.ok) {
-    console.error("[lead] Telegram ответил", res.status, await res.text());
-    return Response.json({ ok: false, error: "telegram" }, { status: 502 });
+    console.error("[brief] Telegram ответил", res.status, await res.text());
+    return Response.json({ ok: false, error: "telegram" });
   }
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, code });
 }

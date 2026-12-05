@@ -1,6 +1,6 @@
 /**
- * Тексты разделов под hero. Всё, что помечено «ЗАГЛУШКА», нужно заменить
- * на настоящие данные от руководителя: кейсы, сроки, контакты.
+ * Тексты разделов. Сроки этапов процесса — ориентировочные (помечены «ЗАГЛУШКА»).
+ * Кейсов пока нет: страница «Кейсы» убрана до появления настоящих проектов.
  */
 
 export const SERVICES = [
@@ -42,16 +42,6 @@ export const SERVICES = [
   },
 ];
 
-/** ЗАГЛУШКА: настоящие кейсы появятся, когда руководитель пришлёт проекты. */
-export const CASES = [
-  { n: "01", title: "Интернет-магазин одежды", kind: "E-commerce", year: "2026", variant: "shop" },
-  { n: "02", title: "Сайт архитектурного бюро", kind: "Корпоративный сайт", year: "2026", variant: "grid" },
-  { n: "03", title: "Промо 3D-продукта", kind: "3D / интерактив", year: "2026", variant: "orb" },
-  { n: "04", title: "Лендинг онлайн-школы", kind: "Лендинг", year: "2026", variant: "type" },
-] as const;
-
-export type CaseVariant = (typeof CASES)[number]["variant"];
-
 export const PROCESS = [
   {
     n: "01",
@@ -85,13 +75,14 @@ export const PROCESS = [
   },
 ];
 
-/** Телефон настоящий. Telegram и почта — ЗАГЛУШКИ, заменить на настоящие. */
+/** Настоящие контакты студии (от руководителя, 5 декабря 2026). */
 export const PHONE = { value: "+7 978 041-59-37", href: "tel:+79780415937" };
+export const TELEGRAM = "brmpt";
+export const EMAIL = "iagencysol@gmail.com";
 
 export const CONTACTS = [
   { label: "Телефон", value: PHONE.value, href: PHONE.href },
-  { label: "Telegram", value: "@i_agency", href: "https://t.me/i_agency" },
-  { label: "Почта", value: "hello@i-agency.ru", href: "mailto:hello@i-agency.ru" },
+  { label: "Telegram", value: `@${TELEGRAM}`, href: `https://t.me/${TELEGRAM}` },
+  { label: "Почта", value: EMAIL, href: `mailto:${EMAIL}` },
 ];
 
-export const PROJECT_TYPES = ["Лендинг", "Корпоративный сайт", "Интернет-магазин", "3D-промо", "Другое"];

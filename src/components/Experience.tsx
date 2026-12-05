@@ -170,8 +170,8 @@ export default function Experience() {
             <Magnetic href="/contact" className="btn-primary">
               Обсудить проект <span aria-hidden>→</span>
             </Magnetic>
-            <Link href="/work" className="btn-ghost">
-              Смотреть кейсы
+            <Link href="/services" className="btn-ghost">
+              Наши услуги
             </Link>
           </div>
         </section>

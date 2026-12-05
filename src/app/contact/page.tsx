@@ -4,7 +4,7 @@ import Contact from "@/components/sections/Contact";
 
 export const metadata: Metadata = {
   title: "Контакты — I-agency",
-  description: "Обсудим ваш проект: оставьте заявку или напишите нам.",
+  description: "Обсудим ваш проект: пройдите короткий квиз или напишите нам в Telegram и на почту.",
 };
 
 export default function Page() {
