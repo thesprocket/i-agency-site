@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Демо кейсов — сгенерированные статические копии, руками не правим (см. CLAUDE.md).
+    "public/cases/**",
   ]),
 ]);
 
