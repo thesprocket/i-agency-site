@@ -9,7 +9,7 @@ import { NAV } from "@/lib/nav";
 /**
  * Шапка сайта. z-30, чтобы её не перекрывали hero и разделы (z-10).
  * На главной её проявляет интро (класс js-fade), на остальных страницах она видна сразу.
- * На мобильных меню открывается кнопкой «Меню» на весь экран.
+ * На мобильных меню открывается кнопкой «Меню» на весь экран. Справа — кнопка «Войти» в кабинет клиента.
  */
 export default function Header({ intro = false }: { intro?: boolean }) {
   const path = usePathname();
@@ -61,6 +61,15 @@ export default function Header({ intro = false }: { intro?: boolean }) {
           })}
         </nav>
         <div className="flex items-center gap-2">
+          {/* Вход в кабинет клиента (и в админку для команды — по ссылке /admin). */}
+          <Link
+            href="/cabinet"
+            onClick={() => setOpen(false)}
+            aria-current={path === "/cabinet" ? "page" : undefined}
+            className="btn-ghost"
+          >
+            Войти
+          </Link>
           <span className="md:hidden">
             <button
               type="button"
@@ -92,10 +101,18 @@ export default function Header({ intro = false }: { intro?: boolean }) {
               style={{ transitionDelay: open ? `${80 + i * 50}ms` : "0ms" }}
             >
               {n.label}
-              <span className="font-mono text-[11px] tracking-[0.2em] text-[var(--muted)]">0{i + 1}</span>
+              <span className="font-mono text-[12px] tracking-[0.12em] text-[var(--label)]">0{i + 1}</span>
             </Link>
           ))}
         </nav>
+        <Link
+          href="/cabinet"
+          onClick={() => setOpen(false)}
+          className="mobile-link btn-primary mt-8 justify-center"
+          style={{ transitionDelay: open ? `${80 + NAV.length * 50}ms` : "0ms" }}
+        >
+          Войти в кабинет <span aria-hidden>&nbsp;→</span>
+        </Link>
       </div>
     </>
   );

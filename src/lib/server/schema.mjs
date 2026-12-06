@@ -1,0 +1,165 @@
+/**
+ * Схема базы данных. Общая для сайта (src/lib/server/db.ts) и консольных скриптов (scripts/admin.mjs),
+ * поэтому это обычный JavaScript-модуль. Новая версия схемы — новая строка в конце MIGRATIONS;
+ * старые строки не меняем. Номер применённой версии хранится в PRAGMA user_version.
+ */
+export const MIGRATIONS = [
+  // 1 — брифы, админы, проекты, кабинеты клиентов, сессии, попытки входа
+  `
+  CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+
+  CREATE TABLE briefs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT UNIQUE,
+    answers TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    telegram_ok INTEGER NOT NULL DEFAULT 0
+  );
+
+  CREATE TABLE admins (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    login TEXT NOT NULL UNIQUE,
+    pass_hash TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+
+  CREATE TABLE projects (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    brief_id INTEGER NOT NULL UNIQUE REFERENCES briefs(id),
+    title TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'active',
+    current_stage INTEGER NOT NULL DEFAULT 0,
+    analytics_key TEXT UNIQUE,
+    site_url TEXT,
+    created_at INTEGER NOT NULL,
+    delivered_at INTEGER
+  );
+
+  CREATE TABLE clients (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL UNIQUE REFERENCES projects(id),
+    login TEXT NOT NULL UNIQUE,
+    pass_hash TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+
+  CREATE TABLE stages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id),
+    idx INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0,
+    done_at INTEGER
+  );
+  CREATE INDEX stages_project ON stages(project_id, idx);
+
+  CREATE TABLE tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id),
+    stage_id INTEGER NOT NULL REFERENCES stages(id),
+    title TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX tasks_project ON tasks(project_id);
+
+  CREATE TABLE requirements (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id),
+    text TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0,
+    from_brief INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX requirements_project ON requirements(project_id);
+
+  CREATE TABLE comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id),
+    stage_id INTEGER REFERENCES stages(id),
+    text TEXT NOT NULL,
+    internal INTEGER NOT NULL DEFAULT 0,
+    author TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX comments_project ON comments(project_id);
+
+  CREATE TABLE sessions (
+    token_hash TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    user_id INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
+
+  CREATE TABLE login_attempts (
+    key TEXT NOT NULL,
+    at INTEGER NOT NULL
+  );
+  CREATE INDEX login_attempts_key ON login_attempts(key, at);
+  `,
+  // 2 — собственная аналитика сайтов заказчиков
+  `
+  CREATE TABLE events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id),
+    ts INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    pv_id TEXT,
+    visitor_id TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    path TEXT NOT NULL,
+    referrer TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL DEFAULT '',
+    utm_source TEXT NOT NULL DEFAULT '',
+    utm_medium TEXT NOT NULL DEFAULT '',
+    utm_campaign TEXT NOT NULL DEFAULT '',
+    utm_term TEXT NOT NULL DEFAULT '',
+    utm_content TEXT NOT NULL DEFAULT '',
+    device TEXT NOT NULL DEFAULT '',
+    browser TEXT NOT NULL DEFAULT '',
+    os TEXT NOT NULL DEFAULT '',
+    country TEXT NOT NULL DEFAULT '',
+    region TEXT NOT NULL DEFAULT '',
+    duration_ms INTEGER NOT NULL DEFAULT 0,
+    goal TEXT NOT NULL DEFAULT '',
+    goal_label TEXT NOT NULL DEFAULT ''
+  );
+  CREATE INDEX events_project_ts ON events(project_id, ts);
+  CREATE INDEX events_pv ON events(project_id, pv_id);
+  CREATE INDEX events_session ON events(project_id, session_id);
+  `,
+  // 3 — лимиты запросов в базе (переживают перезапуск) и журнал действий админов (аудит 6 декабря 2026).
+  `
+  CREATE TABLE rate_hits (
+    key TEXT NOT NULL,
+    at INTEGER NOT NULL
+  );
+  CREATE INDEX rate_hits_key_at ON rate_hits(key, at);
+  CREATE TABLE admin_log (
+    id INTEGER PRIMARY KEY,
+    admin TEXT NOT NULL,
+    action TEXT NOT NULL,
+    project_id INTEGER,
+    detail TEXT NOT NULL DEFAULT '',
+    at INTEGER NOT NULL
+  );
+  CREATE INDEX admin_log_at ON admin_log(at);
+  `,
+];
+
+/** Применить недостающие миграции. db — DatabaseSync из node:sqlite. */
+export function migrate(db) {
+  const version = Number(db.prepare("PRAGMA user_version").get().user_version);
+  for (let v = version; v < MIGRATIONS.length; v++) {
+    db.exec("BEGIN");
+    try {
+      db.exec(MIGRATIONS[v]);
+      db.exec(`PRAGMA user_version = ${v + 1}`);
+      db.exec("COMMIT");
+    } catch (e) {
+      db.exec("ROLLBACK");
+      throw e;
+    }
+  }
+}

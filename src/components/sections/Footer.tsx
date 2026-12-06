@@ -1,37 +1,28 @@
 import Link from "next/link";
 import LogoMark from "@/components/LogoMark";
-import { NAV } from "@/lib/nav";
+import { CONTACTS } from "@/lib/content";
 
+const linkCls = "link-u transition-colors hover:text-white";
 
+/** Футер «минимализм по центру» (выбор руководителя, 5 декабря 2026): знак, слоган, контакты и ссылка на политику конфиденциальности (нижняя полоса убрана по просьбе руководителя). */
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-[var(--line)] px-6 pt-16 pb-8 md:px-10 md:pt-24">
-      <div className="flex flex-col justify-between gap-10 md:flex-row md:items-start">
-        <p className="max-w-[30ch] text-[15px] leading-relaxed text-[var(--muted)]">
-          Дизайн, 3D и разработка в одной команде. Делаем сайты, которыми хочется хвастаться.
+    <footer className="border-t border-[var(--line)] px-6 py-20 text-center md:px-10">
+      <div className="reveal">
+        <LogoMark className="mx-auto h-14 w-auto" />
+        <p className="font-display mx-auto mt-8 max-w-[18ch] text-[clamp(28px,3.6vw,48px)] font-medium leading-[1.05] tracking-[-0.04em]">
+          Сайты, которыми хочется хвастаться
         </p>
-        <nav className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-[var(--muted)]">
-          {NAV.map((l) => (
-            <Link key={l.href} href={l.href} className="link-u transition-colors hover:text-white">
-              {l.label}
-            </Link>
+        <div className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2 text-[15px]">
+          {CONTACTS.map((c) => (
+            <a key={c.label} href={c.href} className={linkCls}>
+              {c.value}
+            </a>
           ))}
-          <a href="#" className="link-u transition-colors hover:text-white">
-            Наверх ↑
-          </a>
-        </nav>
-      </div>
-
-      <div className="reveal mt-16 flex items-end gap-[3vw] md:mt-24">
-        <LogoMark className="h-[clamp(40px,11vw,200px)] w-auto shrink-0" />
-        <span className="font-display whitespace-nowrap text-[clamp(40px,13.5vw,240px)] font-medium leading-[0.9] tracking-[-0.05em]">
-          I-agency
-        </span>
-      </div>
-
-      <div className="font-mono mt-12 flex flex-wrap justify-between gap-4 text-[11px] uppercase tracking-[0.2em] text-[var(--muted)]">
-        <span>© 2026 I-agency</span>
-        <span>Дизайн · 3D · Разработка</span>
+        </div>
+        <Link href="/privacy" className={`${linkCls} mt-8 inline-block text-[13px] text-[var(--muted)]`}>
+          Политика конфиденциальности
+        </Link>
       </div>
     </footer>
   );

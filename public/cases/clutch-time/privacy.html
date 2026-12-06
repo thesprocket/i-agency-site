@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Пользовательское соглашение — clutch-time.ru</title>
+<style>
+ /* === Purple Glass Theme (взято из style.css сайта) === */
+ :root{
+ --bg-root:#07050f;
+ --bg-glow-1:#7c3aed;
+ --bg-glow-2:#4c1d95;
+ --glass:rgba(255,255,255,0.04);
+ --glass-hover:rgba(255,255,255,0.07);
+ --glass-border:rgba(168,85,247,0.18);
+ --glass-border-active:rgba(192,132,252,0.45);
+ --purple:#a855f7;
+ --purple-light:#c084fc;
+ --purple-dark:#7e22ce;
+ --purple-glow:rgba(168,85,247,0.35);
+ --text:#f3eeff;
+ --text-muted:#9d8fb8;
+ --green:#34d399;
+ --radius:18px;
+ --radius-sm:12px;
+ --blur:blur(18px);
+ --font:"Segoe UI",system-ui,-apple-system,sans-serif;
+ --maxw:860px;
+ }
+
+ *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+ html,body{height:100%}
+ body{
+ font-family:var(--font);color:var(--text);background:var(--bg-root);
+ line-height:1.7;overflow-x:hidden;padding:44px 18px 90px;
+ position:relative;-webkit-font-smoothing:antialiased;
+ }
+
+ body::before,body::after{
+ content:"";position:fixed;border-radius:50%;
+ filter:blur(80px);pointer-events:none;z-index:0;
+ animation:floatOrb 12s ease-in-out infinite alternate;
+ }
+ body::before{width:480px;height:480px;top:-120px;left:-80px;background:var(--bg-glow-1);opacity:.5}
+ body::after{width:440px;height:440px;bottom:-140px;right:-100px;background:var(--bg-glow-2);opacity:.5;animation-delay:-6s}
+ @keyframes floatOrb{from{transform:translate(0,0)}to{transform:translate(40px,30px)}}
+
+ .wrap{max-width:var(--maxw);margin:0 auto;position:relative;z-index:1}
+
+ .back{display:inline-flex;align-items:center;gap:8px;color:var(--text-muted);
+ text-decoration:none;font-size:14px;margin-bottom:26px;transition:color .2s}
+ .back:hover{color:var(--purple-light)}
+
+ .doc{
+ background:var(--glass);border:1px solid var(--glass-border);
+ border-radius:var(--radius);padding:46px 42px;
+ backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+ box-shadow:0 20px 60px rgba(0,0,0,.35);
+ }
+
+ h1{font-size:31px;font-weight:700;letter-spacing:.3px;margin-bottom:6px;
+ background:linear-gradient(90deg,#fff,var(--purple-light));
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+ .updated{color:var(--text-muted);font-size:14px;margin-bottom:34px}
+
+ h2{font-size:19px;font-weight:600;color:#fff;margin:32px 0 12px;
+ padding-left:14px;border-left:3px solid var(--purple)}
+ h2:first-of-type{margin-top:0}
+
+ p{margin:10px 0}
+ .num{color:var(--purple-light);font-weight:600;margin-right:4px}
+ a{color:var(--purple-light);text-decoration:none}
+ a:hover{text-decoration:underline}
+
+ ul{list-style:none;margin:10px 0 10px 4px}
+ ul li{position:relative;padding-left:20px;margin:7px 0}
+ ul li::before{content:'';position:absolute;left:2px;top:11px;
+ width:6px;height:6px;border-radius:50%;background:var(--purple)}
+
+ .callout{margin:16px 0;padding:16px 20px;background:var(--purple-glow);
+ border:1px solid var(--glass-border-active);border-radius:var(--radius-sm)}
+
+ .contacts{margin-top:34px;padding:18px 20px;background:var(--purple-glow);
+ border:1px solid var(--glass-border-active);border-radius:var(--radius-sm);font-size:15px}
+
+ .accept{margin-top:30px;padding:20px 22px;background:var(--glass-hover);
+ border:1px solid var(--glass-border-active);border-radius:var(--radius-sm);
+ color:#fff;font-weight:500}
+
+ footer{text-align:center;color:var(--text-muted);font-size:13px;margin-top:34px}
+
+ @media(max-width:560px){.doc{padding:32px 22px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+ <a href="/cases/clutch-time/index.html" class="back">← На главную</a>
+
+ <div class="doc">
+ <h1>Пользовательское соглашение</h1>
+ <div class="updated">Дата последнего обновления: 27 сентября 2026 г.</div>
+
+ <h2>1. Общие положения</h2>
+ <p><span class="num">1.1.</span>Настоящее Пользовательское соглашение (далее — «Соглашение») регулирует порядок использования сайта clutch-time.ru (далее — «Сервис»), предоставляемого Администрацией.</p>
+ <p><span class="num">1.2.</span>Используя Сервис, включая регистрацию, оформление заказа и оплату услуг, Пользователь подтверждает, что полностью ознакомился с условиями настоящего Соглашения и принимает их в полном объёме.</p>
+ <p><span class="num">1.3.</span>В случае несогласия с условиями Соглашения Пользователь обязан прекратить использование Сервиса.</p>
+
+ <h2>2. Характер услуг</h2>
+ <p><span class="num">2.1.</span>Сервис предоставляет цифровые услуги нематериального характера, включая, но не ограничиваясь:</p>
+ <ul>
+ <li>предоставление привилегий и VIP-статусов;</li>
+ <li>доступ к дополнительным возможностям и функциям Сервиса;</li>
+ <li>иные цифровые услуги, описанные на сайте на момент покупки.</li>
+ </ul>
+ <p><span class="num">2.2.</span>Все приобретаемые привилегии и услуги действуют исключительно в пределах Сервиса и не имеют ценности за его пределами.</p>
+ <p><span class="num">2.3.</span>Пользователь осознаёт и соглашается, что приобретаемые услуги носят исключительно развлекательный характер и не являются инвестицией, товаром или имуществом.</p>
+ <p><span class="num">2.4.</span>Администрация вправе изменять состав, содержание и стоимость привилегий и услуг, а также вносить изменения в работу Сервиса.</p>
+
+ <h2>3. Отказ от гарантий и ответственности</h2>
+ <p><span class="num">3.1.</span>Сервис предоставляется на условиях «AS IS» («как есть»).</p>
+ <p><span class="num">3.2.</span>Администрация не гарантирует:</p>
+ <ul>
+ <li>соответствие Сервиса ожиданиям Пользователя;</li>f
+ <li>бесперебойную и безошибочную работу сайта;</li>
+ <li>постоянную доступность сайта и сохранность данных.</li>
+ </ul>
+ <p><span class="num">3.3.</span>Администрация не несёт ответственности за:</p>
+ <ul>
+ <li>любые прямые или косвенные убытки;</li>
+ <li>временные технические сбои, потерю связи, ограничения доступа;</li>
+ <li>действия или бездействие третьих лиц;</li>
+ <li>последствия действий самого Пользователя.</li>
+ </ul>
+ <p><span class="num">3.4.</span>Все решения об использовании Сервиса Пользователь принимает самостоятельно и на свой риск.</p>
+
+ <h2>4. Правила использования</h2>
+ <p><span class="num">4.1.</span>Пользователь обязуется соблюдать правила Сервиса, размещённые в Сервисе.</p>
+ <p><span class="num">4.2.</span>Пользователю запрещается:</p>
+ <ul>
+ <li>использовать читы, сторонние программы и любые способы получения нечестного преимущества;</li>
+ <li>совершать действия, нарушающие работу сервера или мешающие другим игрокам;</li>
+ <li>использовать Сервис в противоправных целях.</li>
+ </ul>
+ <p><span class="num">4.3.</span>Ответственность за законность своих действий при использовании Сервиса полностью возлагается на Пользователя.</p>
+
+ <h2>5. Интеллектуальная собственность</h2>
+ <p><span class="num">5.1.</span>Все материалы, размещённые на сайте Сервиса (дизайн, тексты, графика), охраняются законодательством об интеллектуальной собственности.</p>
+
+ <h2>6. Ограничение доступа</h2>
+ <p><span class="num">6.1.</span>Администрация вправе приостановить или ограничить доступ Пользователя к Сервису в случае:</p>
+ <ul>
+ <li>нарушения условий настоящего Соглашения;</li>
+ <li>использования читов и запрещённого ПО;</li>
+ <li>выявления злоупотреблений;</li>
+ <li>требований законодательства или платёжных провайдеров.</li>
+ </ul>
+ <p><span class="num">6.2.</span>При блокировке за нарушение правил приобретённые привилегии и услуги не подлежат возврату и компенсации.</p>
+ <p><span class="num">6.3.</span>Администрация оставляет за собой право отказать в обслуживании Пользователям, чьи действия могут создавать повышенные риски для Сервиса, платёжных провайдеров или третьих лиц.</p>
+
+ <h2 id="payments">7. Платежи, внутренняя валюта и возвраты</h2>
+ <p><span class="num">7.1.</span>Оплата услуг производится на условиях, указанных в Сервисе до момента оплаты.</p>
+ <p><span class="num">7.2.</span>В связи с нематериальным характером цифровых услуг, возврат денежных средств после предоставления услуги (выдачи привилегии, VIP-статуса и т.п.) не осуществляется, за исключением случаев, указанных ниже.</p>
+ <p><span class="num">7.3.</span>Возврат средств возможен только если:</p>
+ <ul>
+ <li>услуга не была оказана по технической вине Сервиса;</li>
+ <li>оплаченная привилегия фактически не была выдана и не может быть выдана.</li>
+ </ul>
+ <p><span class="num">7.4.</span>Для рассмотрения вопроса о возврате Пользователь обязан обратиться в службу поддержки в течение 24 часов с момента оплаты.</p>
+ <p><span class="num">7.5.</span>Решение о возврате принимается Администрацией индивидуально.</p>
+ <div class="callout"><span class="num">7.6.</span>Пользователь подтверждает, что обязуется не инициировать возврат платежа (chargeback) через платёжные системы без предварительного обращения в службу поддержки Сервиса.</div>
+
+ <p><span class="num">7.7.</span>Для оплаты услуг внутри Сервиса используется внутренняя расчётная единица — «монеты». Баланс монет пополняется в рублях Российской Федерации по курсу, указанному в окне пополнения до момента оплаты. На дату настоящей редакции курс составляет: 1 (одна) монета = 2 (два) рубля.</p>
+ <p><span class="num">7.8.</span>Монеты не являются денежными средствами, электронными денежными средствами, ценными бумагами, криптовалютой или иным имуществом, не являются средством платежа за пределами Сервиса и не имеют ценности вне его.</p>
+ <div class="callout"><span class="num">7.9.</span>Зачисленные на баланс монеты могут быть использованы исключительно для оплаты привилегий и иных услуг внутри Сервиса. Вывод монет, их обмен на денежные средства, перевод другим пользователям или третьим лицам не предусмотрены.</div>
+ <div class="callout"><span class="num">7.10.</span>Максимальная сумма одного пополнения баланса составляет 10 000 (десять тысяч) рублей. Платежи на большую сумму Сервисом не принимаются.</div>
+ <p><span class="num">7.11.</span>Монеты зачисляются на баланс после подтверждения платежа платёжной системой. При технической ошибке зачисления Пользователь вправе обратиться в службу поддержки в порядке, указанном в разделе 10.</p>
+ <p><span class="num">7.12.</span>Возврат денежных средств за зачисленные монеты осуществляется только в случаях, предусмотренных пунктом 7.3 настоящего Соглашения и действующим законодательством Российской Федерации.</p>
+ <p><span class="num">7.13.</span>Администрация вправе изменять курс монет, публикуя новый курс в окне пополнения. Изменение курса не влияет на количество уже зачисленных монет.</p>
+
+ <h2>8. Конфиденциальность</h2>
+ <p><span class="num">8.1.</span>Порядок обработки данных Пользователя регулируется <a href="/cases/clutch-time/privacy.html">Политикой конфиденциальности</a>, размещённой в Сервисе.</p>
+ <p><span class="num">8.2.</span>Администрация принимает разумные меры для защиты данных, однако не гарантирует абсолютную безопасность передаваемой через интернет информации.</p>
+
+ <h2>9. Изменение условий</h2>
+ <p><span class="num">9.1.</span>Администрация вправе вносить изменения в настоящее Соглашение.</p>
+ <p><span class="num">9.2.</span>Актуальная версия Соглашения публикуется в Сервисе.</p>
+ <p><span class="num">9.3.</span>Продолжение использования Сервиса означает согласие Пользователя с обновлёнными условиями.</p>
+
+ <h2>10. Контактная информация</h2>
+ <p><span class="num">10.1.</span>По всем вопросам Пользователь может обратиться в службу поддержки:</p>
+ <div class="contacts">
+ 📧 <a href="mailto:clutchtime.support@gmail.com">clutchtime.support@gmail.com</a> &nbsp;•&nbsp; Telegram: <a href="https://t.me/ClutchTime_Support">@ClutchTime_Support</a>
+ </div>
+
+ <div class="accept">
+ Используя Сервис (в том числе оформляя заказ и/или оплачивая услуги), Пользователь подтверждает, что ознакомлен с настоящим Соглашением и принимает его условия в полном объёме.
+ </div>
+ </div>
+
+ <footer>
+  <nav style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-bottom:8px;">
+   <a href="/cases/clutch-time/index.html">На главную</a>
+   <a href="/cases/clutch-time/privacy.html">Пользовательское соглашение</a>
+   <a href="/cases/clutch-time/terms.html">Политика конфиденциальности</a>
+   <a href="https://t.me/ClutchTime_Support" target="_blank" rel="noopener">Поддержка: @ClutchTime_Support</a>
+   <a href="mailto:clutchtime.support@gmail.com">clutchtime.support@gmail.com</a>
+  </nav>
+  © 2026 clutch-time.ru · Кодовое слово: PlaVER
+ </footer>
+</div>
+</body>
+</html>

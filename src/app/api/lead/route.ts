@@ -1,68 +1,49 @@
 /**
  * Приём брифа из квиза. Бриф обезличен: только ответы на вопросы, без имени и контактов.
- * Сервер присваивает брифу номер (например, IA-4821) и отправляет его в Telegram-чат через бота.
- * Клиент потом сам пишет нам в Telegram или на почту и называет этот номер.
+ * Бриф сохраняется в нашу базу и получает номер BR-0001, BR-0002…; номер и краткое содержание
+ * сразу уходят в Telegram-бот студии (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID в .env.local).
+ * Номер выдаётся, как только бриф сохранён в базе, даже если Telegram временно недоступен:
+ * бриф всё равно виден в админке (/admin).
  *
- * Переменные окружения (файл .env.local, пример в .env.example):
- *   TELEGRAM_BOT_TOKEN — токен бота от @BotFather
- *   TELEGRAM_CHAT_ID   — id чата, куда слать брифы (свой id можно узнать у @userinfobot;
- *                        перед этим нужно написать боту /start, иначе бот не сможет вам писать)
- * Без них (или если Telegram не ответил) номер не выдаётся: клиент всё равно отправит бриф сам —
- * полный текст брифа подставляется в его сообщение.
+ * Защита (аудит 6 декабря 2026): только с нашего сайта (Origin), только JSON до 32 КБ,
+ * лимиты в базе — 5 брифов с адреса за 10 минут и 40 брифов всего за час.
  */
-import { randomInt } from "node:crypto";
 import { briefText, validateAnswers } from "@/lib/quiz";
+import { json, sameOrigin } from "@/lib/server/auth";
+import { BodyError, clientIp, ipHash, rateHit, readJsonObject } from "@/lib/server/guard";
+import { notifyTelegram, saveBrief } from "@/lib/server/briefs";
 
-// Простая защита от спама: не больше 5 брифов с одного адреса за 10 минут (в памяти, адреса не сохраняются).
-const WINDOW_MS = 10 * 60 * 1000;
-const LIMIT = 5;
-const hits = new Map<string, number[]>();
-function limited(ip: string) {
-  const now = Date.now();
-  const list = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  list.push(now);
-  hits.set(ip, list);
-  if (hits.size > 5000) hits.clear();
-  return list.length > LIMIT;
-}
+const MAX_BODY = 32 * 1024;
 
 export async function POST(request: Request) {
+  if (!sameOrigin(request)) return json({ ok: false, error: "forbidden" }, 403);
+
   let body: Record<string, unknown>;
   try {
-    body = await request.json();
-  } catch {
-    return Response.json({ ok: false, error: "bad_json" }, { status: 400 });
+    body = await readJsonObject(request, MAX_BODY, true);
+  } catch (e) {
+    return json({ ok: false, error: "bad_body" }, e instanceof BodyError ? e.status : 400);
   }
 
   // Скрытое поле: живой человек его не видит и не заполняет.
-  if (typeof body.company === "string" && body.company.trim()) return Response.json({ ok: true, code: "IA-0000" });
+  if (typeof body.company === "string" && body.company.trim()) return json({ ok: true, code: "BR-0000" });
 
   const answers = validateAnswers(body.answers);
-  if (!answers) return Response.json({ ok: false, error: "bad_answers" }, { status: 400 });
+  if (!answers) return json({ ok: false, error: "bad_answers" }, 400);
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
-  if (limited(ip)) return Response.json({ ok: false, error: "too_many" }, { status: 429 });
+  const wait = rateHit([
+    { key: `lead:ip:${ipHash(clientIp(request))}`, limit: 5, windowMs: 10 * 60_000 },
+    { key: "lead:all", limit: 40, windowMs: 3600_000 },
+  ]);
+  if (wait > 0) return json({ ok: false, error: "too_many", retryAfter: wait }, 429, { "Retry-After": String(wait) });
 
-  const code = `IA-${randomInt(1000, 10000)}`;
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) {
-    console.warn("[brief] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID не заданы — бриф не отправлен в бота:", code);
-    return Response.json({ ok: false, error: "not_configured" });
+  let saved: { id: number; code: string };
+  try {
+    saved = saveBrief(answers);
+  } catch (e) {
+    console.error("[brief] не удалось сохранить бриф в базу:", e, "\n", briefText(answers));
+    return json({ ok: false, error: "db" }, 500);
   }
-
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text: `${briefText(answers, code)}\n\nКлиент напишет вам сам и назовёт номер ${code}.`,
-      disable_web_page_preview: true,
-    }),
-  });
-  if (!res.ok) {
-    console.error("[brief] Telegram ответил", res.status, await res.text());
-    return Response.json({ ok: false, error: "telegram" });
-  }
-  return Response.json({ ok: true, code });
+  const telegram = await notifyTelegram(saved.id, saved.code, answers);
+  return json({ ok: true, code: saved.code, telegram });
 }

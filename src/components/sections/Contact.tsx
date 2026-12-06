@@ -18,8 +18,8 @@ export default function Contact() {
         </div>
       </div>
       <div className="contact-text relative z-10 flex max-w-[680px] flex-col items-start text-left">
-        <p className="reveal font-mono mb-6 text-[11px] uppercase tracking-[0.22em] text-[var(--muted)]">
-          <span className="text-white">03</span> / Контакты
+        <p className="reveal font-mono mb-6 text-[12px] uppercase tracking-[0.14em] text-[var(--label)]">
+          04 / Контакты
         </p>
         <h1 className="reveal font-display text-[clamp(36px,6vw,96px)] font-medium leading-[0.98] tracking-[-0.04em]">
           Обсудим
@@ -33,7 +33,7 @@ export default function Contact() {
         <div className="reveal mt-12 w-full">
           <Quiz />
         </div>
-        <p className="reveal font-mono mt-14 text-[11px] uppercase tracking-[0.22em] text-[var(--muted)]">
+        <p className="reveal font-mono mt-14 text-[12px] uppercase tracking-[0.14em] text-[var(--label)]">
           Или напишите напрямую
         </p>
         <ul className="reveal mt-6 w-full border-t border-[var(--line)] text-left">
@@ -45,7 +45,7 @@ export default function Contact() {
                 rel="noreferrer"
                 className="contact-row group"
               >
-                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--muted)]">{c.label}</span>
+                <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--label)]">{c.label}</span>
                 <span className="font-display text-[17px] font-medium tracking-[-0.01em] md:text-[20px]">{c.value}</span>
                 <span className="service-arrow" aria-hidden>
                   ↗

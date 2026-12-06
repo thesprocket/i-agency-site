@@ -3,13 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 127.0.0.1",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "verify:logo": "tsx scripts/verify-logo.ts",
     "brand": "tsx scripts/build-brand.ts",
-    "verify:slogan": "tsx scripts/verify-slogan.ts"
+    "verify:slogan": "tsx scripts/verify-slogan.ts",
+    "admin": "node scripts/admin.mjs",
+    "db:backup": "node scripts/db-backup.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

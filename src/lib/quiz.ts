@@ -11,6 +11,8 @@
 export type QuizQuestion = {
   id: string;
   title: string;
+  /** Короткое название для требований проекта и краткой сводки брифа. */
+  label: string;
   hint?: string;
   /** single — один ответ, multi — несколько, text — свободный ответ (необязательный). */
   kind: "single" | "multi" | "text";
@@ -20,18 +22,21 @@ export type QuizQuestion = {
 export const QUIZ: QuizQuestion[] = [
   {
     id: "type",
+    label: "Тип сайта",
     title: "Какой сайт вам нужен?",
     kind: "single",
     options: ["Лендинг", "Корпоративный сайт", "Интернет-магазин", "3D-промо или интерактив", "Редизайн текущего сайта", "Пока не знаю — подскажите"],
   },
   {
     id: "niche",
+    label: "Сфера бизнеса",
     title: "Чем занимается ваш бизнес?",
     kind: "single",
     options: ["Услуги", "Товары и магазин", "Недвижимость и стройка", "IT и стартапы", "Красота и здоровье", "Образование", "Другое"],
   },
   {
     id: "goal",
+    label: "Цель",
     title: "Что сайт должен делать в первую очередь?",
     hint: "Можно выбрать несколько.",
     kind: "multi",
@@ -39,30 +44,35 @@ export const QUIZ: QuizQuestion[] = [
   },
   {
     id: "motion",
+    label: "3D и анимация",
     title: "Нужны ли 3D и анимация?",
     kind: "single",
     options: ["Да, нужен вау-эффект", "Немного анимации", "Нет, строго и просто", "Посоветуйте"],
   },
   {
     id: "size",
+    label: "Объём",
     title: "Сколько примерно страниц?",
     kind: "single",
     options: ["Одна", "2–5", "6–15", "Больше 15", "Не знаю"],
   },
   {
     id: "content",
+    label: "Контент",
     title: "Тексты и фото уже есть?",
     kind: "single",
     options: ["Всё готово", "Частично", "Нет, нужна помощь"],
   },
   {
     id: "time",
+    label: "Запуск",
     title: "Когда нужен запуск?",
     kind: "single",
     options: ["Как можно скорее", "В течение месяца", "Через 1–3 месяца", "Без спешки"],
   },
   {
     id: "refs",
+    label: "Референсы",
     title: "Какие сайты вам нравятся?",
     hint: "Необязательно. Ссылки или пара слов о том, что нравится. Не указывайте здесь имя и контакты.",
     kind: "text",
@@ -100,4 +110,37 @@ export function briefText(answers: QuizAnswer[], code?: string): string {
     return `${q.title} ${value}`;
   });
   return [`Бриф${code ? ` ${code}` : ""} с сайта I-agency`, "", ...lines].join("\n");
+}
+
+/** Значение ответа текстом. */
+export function answerText(q: QuizQuestion, a: QuizAnswer): string {
+  return typeof a === "string" ? a : a.map((n) => q.options![n]).join(", ");
+}
+
+/** Краткая сводка брифа в одну-две строки: тип, сфера, цели, сроки. */
+export function briefSummary(answers: QuizAnswer[]): string {
+  const pick = (id: string) => {
+    const i = QUIZ.findIndex((q) => q.id === id);
+    return i >= 0 ? answerText(QUIZ[i], answers[i]) : "";
+  };
+  return [pick("type"), pick("niche"), pick("goal") && `цель: ${pick("goal").toLowerCase()}`, pick("time") && `запуск: ${pick("time").toLowerCase()}`]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/**
+ * Требования клиента из брифа для таск-листа проекта: по одному пункту на каждый вариант ответа
+ * (несколько целей — несколько пунктов), пустой текстовый ответ пропускается.
+ */
+export function briefRequirements(answers: QuizAnswer[]): string[] {
+  const out: string[] = [];
+  QUIZ.forEach((q, i) => {
+    const a = answers[i];
+    if (typeof a === "string") {
+      if (a.trim()) out.push(`${q.label}: ${a.trim()}`);
+    } else {
+      for (const n of a) out.push(`${q.label}: ${q.options![n]}`);
+    }
+  });
+  return out;
 }

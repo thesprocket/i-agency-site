@@ -1,0 +1,212 @@
+/* DASEIN STORE — иммерсивный дизайн. Подключается ПОВЕРХ style.css только в режиме immersive.
+   Цвета — только переменные из style.css (--bg, --panel, --ink, --mute, --acc, --line, --dark, --btn-*)
+   и белый текст на тёмных блоках, как в старом герое и подвале. Новых цветов нет. */
+
+/* --- Общее ------------------------------------------------------------------ */
+.im{overflow-x:hidden}
+.im input,.im select,.im textarea{font-size:16px}          /* iPhone не приближает поле при вводе */
+.im img{max-width:100%}
+.im-main{animation:im-fade .6s ease both}
+/* Крупные заголовки: латиница — Bebas Neue, а русские буквы (их в Bebas нет) — жирный Inter,
+   а не случайный системный шрифт. font-synthesis:none — чтобы Bebas не «жирнел» искусственно. */
+.ih-title,.im-head h2,.im-statement p,.im-cat-head h1,.ip-name,.im .page h2{
+  font-family:"Bebas Neue","Inter",system-ui,sans-serif;font-weight:800;font-synthesis:none;text-transform:uppercase;letter-spacing:-.01em}
+.im .all{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.im .all:hover{color:var(--acc)}
+.im-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:2px;
+  background:var(--acc);color:#fff;font-size:11px;font-weight:800;border-radius:9px;vertical-align:1px}
+
+/* Плашка магазина та же; только плавно «проявляется» */
+.im .logo{animation:im-logo .9s cubic-bezier(.2,.7,.2,1) both}
+
+/* Шапка: стеклянная, прилипает к верху */
+.im-top{position:sticky;top:0;z-index:50;max-width:none;
+  padding-top:max(20px,env(safe-area-inset-top));
+  background:color-mix(in srgb,var(--bg) 84%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid transparent;transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+.im-top.solid{border-bottom-color:var(--line)}
+/* На главной шапка лежит прямо на первом экране, пока его не прокрутили */
+.im-home .im-top{position:fixed;left:0;right:0;background:transparent;color:#fff;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.im-home .im-top .hsearch input{background:color-mix(in srgb,var(--dark) 35%,transparent);border-color:color-mix(in srgb,#fff 30%,transparent);color:#fff}
+.im-home .im-top .hsearch input::placeholder{color:#d8d8d8}
+.im-home .im-top .tbtn{background:transparent;color:#fff;border-color:color-mix(in srgb,#fff 35%,transparent)}
+.im-home .im-top.solid{background:color-mix(in srgb,var(--bg) 84%,transparent);color:var(--ink);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.im-home .im-top.solid .hsearch input{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.im-home .im-top.solid .hsearch input::placeholder{color:var(--mute)}
+.im-home .im-top.solid .tbtn{background:var(--bg);color:var(--ink);border-color:var(--line)}
+
+/* --- Главная: первый экран -------------------------------------------------- */
+.ih{position:relative;min-height:max(100vh,560px);min-height:max(100svh,560px);background:var(--dark);color:#fff;overflow:hidden;display:flex;align-items:flex-end}
+.ih-media{position:absolute;inset:-8% 0 0;will-change:transform}
+.ih-zoom{position:absolute;inset:0;overflow:hidden;animation:im-zoom 2.4s cubic-bezier(.2,.7,.2,1) both}
+.ih-media img,.ih-media video{width:100%;height:100%;object-fit:cover;display:block}
+.ih-shade{position:absolute;inset:0;background:
+  linear-gradient(to top,color-mix(in srgb,var(--dark) 92%,transparent) 0%,color-mix(in srgb,var(--dark) 45%,transparent) 45%,color-mix(in srgb,var(--dark) 25%,transparent) 100%)}
+.ih-copy{position:relative;z-index:2;width:100%;padding:0 18px 64px}
+.ih-kicker{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#d8d8d8;animation:im-rise .9s .15s both}
+.ih-title{margin:0;font-size:clamp(92px,27vw,300px);line-height:.8;letter-spacing:.01em}
+.ih-title>span{display:block;animation:im-rise 1s cubic-bezier(.2,.7,.2,1) both}
+.ih-title>span:nth-child(2){animation-delay:.12s}
+.ih-q{margin:22px 0 0;max-width:430px;animation:im-rise 1s .3s both}
+.ih-q p{margin:0;color:#ececec;font-size:15px;line-height:1.55}
+.ih-q footer{background:none;margin-top:10px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9a9a9a}
+.ih-go{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:16px 30px;background:var(--acc);color:#fff;font-weight:800;font-size:15px;animation:im-rise 1s .42s both}
+.ih-go:hover{transform:scale(1.05)}
+.ih-go.dark{background:var(--btn-bg);color:var(--btn-ink);animation:none}
+.ih-scroll{position:absolute;z-index:2;right:18px;bottom:24px;width:22px;height:40px;border:1.5px solid color-mix(in srgb,#fff 60%,transparent);border-radius:12px}
+.ih-scroll span{position:absolute;left:50%;top:8px;width:3px;height:8px;margin-left:-1.5px;border-radius:2px;background:#fff;animation:im-wheel 1.8s ease-in-out infinite}
+
+/* Бегущая строка брендов */
+.im-marquee{overflow:hidden;background:var(--dark);color:#fff;border-top:1px solid #262626;border-bottom:1px solid #262626}
+.im-marquee-track{display:flex;width:max-content;align-items:center;gap:22px;padding:14px 0;animation:im-marquee 28s linear infinite;
+  font-family:var(--d);font-size:40px;line-height:1;letter-spacing:.02em;white-space:nowrap}
+.im-marquee-track i{font-style:normal}
+
+/* Секции */
+.im-block{padding:64px 0 24px}
+.im-head{padding:0 18px;margin-bottom:26px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:6px 16px}
+.im-head h2{grid-column:1/-1;margin:0;font-size:clamp(64px,15vw,150px);line-height:.86;letter-spacing:.01em}
+.im-head p{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
+
+/* Лента новинок: листается свайпом с «защёлкиванием» */
+.im-rail{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:14px;overflow-x:auto;padding:0 18px 18px;
+  scroll-snap-type:x mandatory;scroll-padding:0 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.im-rail::-webkit-scrollbar{display:none}
+.im-rail>.im-card{scroll-snap-align:start}
+
+.im-statement{padding:96px 18px;background:var(--panel)}
+.im-statement p{margin:0;font-family:var(--d);font-size:clamp(52px,12vw,150px);line-height:.88;letter-spacing:.01em}
+.im-statement .ih-go{margin-top:30px}
+.im-brands .brands-in{padding:64px 18px}
+.im-brands .im-head{padding:0}
+
+/* --- Карточка товара -------------------------------------------------------- */
+.im-card .cover{display:block}
+.im-ph{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--panel)}
+.im-ph .ph{position:absolute;inset:0;aspect-ratio:auto}
+.im-ph .ph img,.im-ph2{transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .5s ease}
+.im-ph2{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:1}
+@media(hover:hover){
+  .im-card:hover .im-ph .ph img{transform:scale(1.05)}
+  .im-card:hover .im-ph.two .im-ph2{opacity:1}
+}
+.im-card .cover:active .im-ph2,.im-card .cover:focus-visible .im-ph2{opacity:1}   /* на телефоне — при касании */
+.im-card .meta{padding:12px 2px 0}
+.im-card .name{font-size:14px}
+.im-card .favform{z-index:3}
+
+/* --- Каталог ---------------------------------------------------------------- */
+.im-cat{padding:26px 0 40px}
+.im-cat-head{padding:0 18px 18px}
+.im-cat-head h1{margin:0;font-size:clamp(52px,14vw,180px);line-height:.88;overflow-wrap:break-word;hyphens:auto}
+.im-cat-head p{margin:8px 0 0;color:var(--mute);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.12em}
+.im-filters{padding:0 18px 22px}
+.im-filters .chips{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding:2px 0 12px;scrollbar-width:none;margin:0}
+.im-filters .chips::-webkit-scrollbar{display:none}
+.im-filters .chip{flex:none}
+.im .chip[aria-pressed="true"]{background:var(--btn-bg);color:var(--btn-ink);border-color:var(--btn-bg)}  /* читается в любой теме */
+.im-tools summary{display:inline-block;cursor:pointer;list-style:none;padding:9px 16px;border:1px solid var(--line);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.im-tools summary::-webkit-details-marker{display:none}
+.im-tools[open] summary{background:var(--btn-bg);color:var(--btn-ink);border-color:var(--btn-bg)}
+.im-tools .tools-form{display:grid;gap:10px;margin-top:12px}
+.im-tools input,.im-tools select{width:100%;padding:11px 12px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font-family:inherit}
+.im-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px;padding:0 18px}
+
+/* --- Товар ------------------------------------------------------------------ */
+.im-product .im-main{position:relative}
+.im-back{position:absolute;z-index:5;top:12px;right:14px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;
+  background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  color:var(--ink);font-size:18px;font-weight:700}
+.im-back:hover{color:var(--acc)}
+.ig{position:relative;background:var(--panel)}
+.ig-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  height:min(118vw,78vh);height:min(118vw,78svh)}
+.ig-track::-webkit-scrollbar{display:none}
+.ig-slide{position:relative;flex:0 0 100%;margin:0;scroll-snap-align:start;overflow:hidden}
+.ig-slide img{width:100%;height:100%;object-fit:cover;display:block}
+.ig-ph .ph{position:absolute;inset:0;aspect-ratio:auto}
+.ig-dots{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.ig-dots i{width:6px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 30%,transparent);transition:width .3s ease,background-color .3s ease}
+.ig-dots i.on{width:22px;background:var(--acc)}
+.ip{padding:22px 18px 0}
+.ip-name{margin:6px 0 8px;font-size:clamp(48px,12vw,88px);line-height:.9;letter-spacing:.01em}
+.ip-price{font-size:20px;font-weight:800;margin-bottom:6px}
+.ip-price.sl{color:var(--acc)}
+.ip .desc{color:var(--mute)}
+/* Панель покупки прилипает к низу экрана */
+.ip-buy{position:sticky;bottom:0;z-index:20;margin:18px -18px 0;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));
+  background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.ip-buy .sizes{flex-wrap:nowrap;overflow-x:auto;margin:0 0 10px;scrollbar-width:none;position:relative} /* скрытые радиокнопки (position:absolute) остаются внутри ряда — иначе раздувают страницу на телефоне */
+.ip-buy .sizes::-webkit-scrollbar{display:none}
+.ip-buy .size span{min-width:48px;padding:10px 12px}
+.ip-buy .cta{margin:0}
+
+/* Старые страницы внутри нового каркаса (корзина, оплата, инфо, поиск) */
+.im .page h2{font-size:clamp(48px,10vw,72px)}
+
+/* --- Появление при прокрутке (только если работает JS) ---------------------- */
+.js [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.js [data-reveal].in{opacity:1;transform:none}
+.im-grid>.im-card:nth-child(2n).in{transition-delay:.08s}
+
+/* --- Переходы между страницами (браузеры с View Transitions) ---------------- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:im-out .25s ease both}
+::view-transition-new(root){animation:im-fade .45s ease both}
+
+@keyframes im-fade{from{opacity:0}to{opacity:1}}
+@keyframes im-out{to{opacity:0}}
+@keyframes im-rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes im-logo{from{opacity:0;transform:translateY(-10px);letter-spacing:.2em}to{opacity:1;transform:none}}
+@keyframes im-zoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes im-wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+@keyframes im-marquee{to{transform:translateX(-50%)}}
+
+/* --- Телефон: меню не обрезается, а листается пальцем ----------------------- */
+@media(max-width:860px){
+  .im .mainnav{justify-content:flex-start;gap:20px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .im .mainnav::-webkit-scrollbar{display:none}
+}
+@media(max-width:860px) and (min-width:420px){
+  .im .mainnav{justify-content:center}
+}
+
+/* --- Компьютер -------------------------------------------------------------- */
+@media(min-width:861px){
+  .im-top{padding-top:20px}
+  .ih-copy{padding:0 40px 80px;max-width:1500px}
+  .ih-scroll{right:40px;bottom:36px}
+  .im-head{padding:0 40px;grid-template-columns:1fr auto}
+  .im-head h2{grid-column:auto}
+  .im-head p{grid-column:1}
+  .im-head .all{grid-row:1;grid-column:2;align-self:end;margin-bottom:12px}
+  .im-rail{grid-auto-columns:calc((100% - 80px - 42px) / 3.6);gap:14px;padding:0 40px 24px;scroll-padding:0 40px}
+  .im-statement{padding:140px 40px}
+  .im-brands .brands-in{padding:90px 40px}
+  .im-cat{padding-top:40px}
+  .im-cat-head,.im-filters{padding-left:40px;padding-right:40px}
+  .im-tools .tools-form{grid-template-columns:2fr 1fr 1fr auto;align-items:center}
+  .im-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 22px;padding:0 40px}
+  /* Товар: слева галерея на всю высоту, справа — описание и покупка */
+  .im-product .im-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(380px,1fr);align-items:start}
+  .im-product .ig{position:sticky;top:78px}
+  .im-product .ig-track{height:calc(100vh - 78px)}
+  .ip{padding:48px 40px 60px}
+  .ip-buy{position:static;margin:22px 0 0;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0}
+  .ip-buy .sizes{flex-wrap:wrap}
+  .im-back{top:18px;right:auto;left:18px}
+}
+@media(min-width:1400px){
+  .im-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* --- «Уменьшить движение»: всё статично ------------------------------------- */
+@media(prefers-reduced-motion:reduce){
+  .im *,.im *::before,.im *::after{animation:none!important;transition:none!important}
+  .js [data-reveal]{opacity:1;transform:none}
+  .ih-media{transform:none!important}
+  @view-transition{navigation:none}
+}

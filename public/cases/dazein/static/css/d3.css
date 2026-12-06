@@ -1,0 +1,101 @@
+/* DASEIN STORE — дизайн «3d». Подключается ПОВЕРХ style.css и immersive.css.
+   Под страницей — 3D-сцена (canvas#d3bg, static/js/d3.js); блоки страницы — полупрозрачные «стёкла».
+   Цвета те же: --bg #101010, --dark #0d0d0d, --panel #1d1d1d, --ink #f1f1f1, --mute, --line, --acc #e4002b. */
+
+html,body.d3{background:var(--dark)}
+.d3 .logo-ds{display:inline-flex;align-items:center;gap:10px}.d3 .logo-ds .ds-mark{width:50px;height:auto;flex:none;display:block} /* знак DS слева от надписи */
+.d3 #d3bg{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none}
+.d3-grain{position:fixed;inset:-50%;z-index:1;pointer-events:none;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:d3-grain 1s steps(4) infinite}
+@keyframes d3-grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+.d3 .flashes,.d3 .im-main,.d3 .im-foot{position:relative;z-index:2}
+.d3.im-home .im-top{position:fixed}
+
+/* Стекло: тёмная полупрозрачная подложка с размытием сцены */
+.d3 .page,.d3 .im-statement,.d3 .im-brands,.d3 .brands,.d3 .card,.d3 .flash,.d3 .ip,.d3 .im-tools[open] .tools-form{
+  background:color-mix(in srgb,var(--bg) 62%,transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+.d3 .page{margin:34px auto 90px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.d3 .page h2{font-size:clamp(32px,4.5vw,48px);text-transform:uppercase}
+.d3 .page h2::after{content:"_";color:var(--acc)}
+/* Старые страницы с .block (бренды, поиск) — крупный заголовок как на остальных */
+.d3 .block-head h2{font-family:"Bebas Neue","Inter",system-ui,sans-serif;font-weight:800;font-synthesis:none;text-transform:uppercase;
+  font-size:clamp(34px,5.2vw,70px);line-height:.86;letter-spacing:.01em;margin:0}
+.d3 .block-head h2::after{content:"_";color:var(--acc)}
+.d3 .block-sub{color:var(--mute)}
+.d3 .im-brands,.d3 .brands{background:color-mix(in srgb,var(--panel) 45%,transparent)}
+.d3 .im-statement{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.d3 .im-tools[open] .tools-form{padding:12px;border:1px solid var(--line)}
+/* Заголовки страниц — компактнее, чем в immersive */
+.d3 .im-cat-head h1,.d3 .im-head h2{font-size:clamp(34px,5.2vw,70px)}
+.d3 .ip-name{font-size:clamp(30px,3.6vw,46px)}
+.d3 .ih-title{font-size:clamp(52px,10.5vw,136px)}
+.d3 .im-foot{background:linear-gradient(to bottom,transparent,var(--dark) 22%)}
+.d3 .cart-link.has-items{color:var(--acc)}   /* в корзине есть вещи — слово красное (вместо значка-счётчика) */
+.d3 .flashes{display:none}    /* полосы сообщений скрыты: их показывает красная падающая звезда (D3FX в d3-objects.js) */
+.d3 .im-marquee{background:color-mix(in srgb,var(--dark) 80%,transparent)}
+
+/* Товар: галерея на светлой подложке, как карточки; правая колонка — стекло */
+.d3 .ig{background:#ededed}
+.d3 .ip{border-left:1px solid var(--line)}
+@media(max-width:860px){.d3 .ip{border-left:0;border-top:1px solid var(--line)}}
+
+/* Карточки: наклоняется вся карточка целиком (фото, сердечко, метки, подпись — вместе),
+   а сердечко и метки «парят» над фото на разной глубине. Переменные --rx/--ry задаёт d3.js.
+   .in — карточка уже проявилась (data-reveal), иначе её transform занят анимацией появления. */
+.d3 .item.in,.d3 .item:not([data-reveal]){
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;
+  transition:opacity .8s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+.d3 .item.in.tilting,.d3 .item.tilting:not([data-reveal]){transition:opacity .8s ease,transform .08s linear}
+.d3 .item .cover{transform-style:preserve-3d}
+.d3 .im-ph,.d3 .item .ph{transition:box-shadow .4s ease}
+@media(hover:hover){
+  .d3 .item:hover .im-ph,.d3 .item:not(.im-card):hover .ph{box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px var(--acc),0 0 42px color-mix(in srgb,var(--acc) 35%,transparent)}
+}
+.d3 .item .favform{transform:translateZ(46px)}                       /* сердечко ближе всех к зрителю */
+.d3 .item .bd{transform:translateZ(34px)}                            /* метка SALE */
+.d3 .item .meta{transform:translateZ(22px)}                          /* бренд, название, цена, «Осталось» */
+.d3 .item .hrt{text-shadow:0 6px 14px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.2,.7,.2,1),text-shadow .3s}
+.d3 .item .hrt:hover{transform:scale(1.25);text-shadow:0 0 18px color-mix(in srgb,var(--acc) 70%,transparent),0 8px 16px rgba(0,0,0,.5)}
+.d3 .item .lw{display:inline-block;text-shadow:0 0 12px color-mix(in srgb,var(--acc) 45%,transparent)}
+.d3 .btile{background:color-mix(in srgb,var(--bg) 70%,transparent);transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .2s,box-shadow .4s;
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.d3 .btile:hover{border-color:var(--acc);box-shadow:0 0 36px color-mix(in srgb,var(--acc) 30%,transparent)}
+
+/* Кнопки и поля — в духе 3D-главной */
+.d3 .cta,.d3 .ih-go,.d3 .btn{box-shadow:0 10px 30px color-mix(in srgb,var(--acc) 0%,transparent);transition:transform .18s ease,box-shadow .3s ease,background-color .18s ease}
+.d3 .cta:not(.alt):not(:disabled):hover,.d3 .ih-go:hover{box-shadow:0 12px 36px color-mix(in srgb,var(--acc) 45%,transparent)}
+.d3 .fm input,.d3 .promo input,.d3 .searchbar input,.d3 .im-tools input,.d3 .im-tools select{background:color-mix(in srgb,var(--panel) 75%,transparent)}
+.d3 .fm input:focus,.d3 .promo input:focus,.d3 .searchbar input:focus{outline:none;border-color:var(--acc)}
+
+/* «Иммерсивные» буквы заголовков: каждая буква — отдельный элемент с чёрной толщиной,
+   влетает с поворотом, приподнимается при наведении; весь заголовок слегка поворачивается за мышью */
+.fx{transform:perspective(900px) rotateY(calc(var(--mx,0) * 7deg)) rotateX(calc(var(--my,0) * -6deg));transform-style:preserve-3d;transition:transform .25s ease-out}
+.fx .w{display:inline-block;white-space:nowrap}
+.fx .ch{display:inline-block;transform-origin:50% 85%;
+  text-shadow:0 1px 0 #2a2a2a,0 2px 0 #222,0 3px 0 #1a1a1a,0 4px 0 #121212,0 5px 0 #0a0a0a,0 6px 0 #000,0 10px 16px rgba(0,0,0,.75);
+  animation:fx-in .9s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i) * 38ms + .08s);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.fx .ch:hover{transform:translateY(-.12em) rotateX(28deg) scale(1.08)}
+@keyframes fx-in{from{opacity:0;transform:translateY(.55em) rotateX(-95deg)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fx{transform:none}.fx .ch{animation:none;transition:none}.fx .ch:hover{transform:none}}
+
+/* Курсор (только мышь) */
+.d3-cur,.d3-ring{position:fixed;top:0;left:0;z-index:100;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .3s}
+.d3-on .d3-cur,.d3-on .d3-ring{opacity:1}
+.d3-cur{width:6px;height:6px;background:var(--acc)}
+.d3-ring{width:36px;height:36px;border:1.5px solid rgba(241,241,241,.45);transition:width .3s,height .3s,border-color .3s,opacity .3s}
+.d3-ring.link{width:54px;height:54px;border-color:rgba(241,241,241,.8)}
+@media(hover:none){.d3-cur,.d3-ring{display:none}}
+
+@media(prefers-reduced-motion:reduce){
+  .d3-grain{animation:none}
+  .d3 .item,.d3 .btile{transform:none!important}
+}
+
+/* Узкие телефоны: все пункты меню помещаются в строку («Корзина» не обрезается) */
+@media(max-width:420px){
+  .d3 .mainnav{gap:14px}
+  .d3 .mainnav a{font-size:13px}
+}

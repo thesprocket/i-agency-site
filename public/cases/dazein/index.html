@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DASEIN STORE — 3D</title>
+<meta name="theme-color" content="#101010">
+<meta name="description" content="DASEIN STORE: 3D-галерея — Nike">
+
+
+
+<style>
+:root{
+  --bg:#101010;--dark:#0d0d0d;--panel:#1d1d1d;--ink:#f1f1f1;--mute:#9c9c9c;--line:#2c2c2c;--acc:#e4002b;
+  --f:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --d:"Bebas Neue","Inter","Arial Narrow",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-weight:500;overflow-x:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body.lock{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.acc{color:var(--acc)}
+.D{font-family:var(--d);font-weight:800;font-synthesis:none;text-transform:uppercase;letter-spacing:.01em}
+
+canvas#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
+.grain{position:fixed;inset:-50%;z-index:1;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.7) 100%)}
+
+/* шапка */
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:24px;
+  padding:max(20px,env(safe-area-inset-top)) clamp(16px,4vw,40px) 16px}
+.logo{font-family:var(--d);font-size:27px;line-height:.88;letter-spacing:.03em;transition:transform .18s}
+.logo-ds{display:inline-flex;align-items:center;gap:10px}.logo-ds .ds-mark{width:50px;height:auto;flex:none;display:block} /* знак DS слева от надписи */
+.logo:hover{transform:scale(1.07)}
+.mainnav{display:flex;gap:26px;margin-left:auto}
+.mainnav a{font-size:14px;font-weight:600;text-transform:uppercase;transition:color .18s}
+.mainnav a:hover{color:var(--acc)}
+.cart-link.has-items{color:var(--acc)} /* в корзине есть вещи — слово красное (вместо значка-счётчика) */
+.im-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:2px;background:var(--acc);color:#fff;font-size:11px;font-weight:800;border-radius:9px;vertical-align:1px}
+
+main{position:relative;z-index:2;pointer-events:none}
+section{position:relative;padding:0 clamp(16px,4vw,40px)}
+.kicker{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#d8d8d8;margin-bottom:6px}
+
+/* первый экран */
+.hero{min-height:100vh;min-height:100svh;padding-top:110px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:64px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.quote{margin-top:22px;max-width:min(620px,46vw);animation:rise 1s .3s both}
+.quote p{color:#f1f1f1;font-size:clamp(20px,2.1vw,30px);line-height:1.4;font-weight:600}
+.quote small{display:block;margin-top:14px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.go{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;padding:16px 30px;background:var(--acc);color:#fff;font-weight:800;font-size:15px;transition:transform .18s}
+.go:hover{transform:scale(1.05)}
+.go.light{background:var(--ink);color:#101010}
+.go.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.go.ghost:hover{border-color:var(--ink)}
+.hero .go{margin-top:26px;align-self:flex-start;animation:rise 1s .42s both}
+.wheel{position:absolute;right:clamp(16px,4vw,40px);bottom:64px;width:22px;height:40px;border:1.5px solid rgba(255,255,255,.6);border-radius:12px}
+.wheel i{position:absolute;left:50%;top:8px;width:3px;height:8px;margin-left:-1.5px;border-radius:2px;background:#fff;animation:wheel 1.8s ease-in-out infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+
+/* галерея */
+.coll-head{padding-top:18vh}
+.coll-head p{margin-top:10px;color:var(--mute);font-size:16px}
+.hud{position:fixed;left:clamp(16px,4vw,40px);bottom:6vh;z-index:15;pointer-events:none;opacity:0;transform:translateY(20px);transition:opacity .45s,transform .45s;max-width:min(520px,80vw)}
+.hud.show{opacity:1;transform:none}
+.hud .b{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.hud .n{font-family:var(--d);font-size:clamp(28px,3vw,40px);line-height:.9;margin:6px 0 6px;text-transform:uppercase}
+.hud .pr{font-size:16px;font-weight:700}
+.hud .pr s{color:var(--mute);font-weight:500;margin-left:8px}
+.hud .pr.sl{color:var(--acc)}
+.hud .go{margin-top:16px}
+.dots{position:fixed;right:clamp(14px,2.4vw,32px);top:50%;transform:translateY(-50%);z-index:15;display:flex;flex-direction:column;gap:12px}
+.dots i{display:block;width:7px;height:7px;border:1.5px solid var(--mute);cursor:pointer;transition:all .25s}
+.dots i.on{background:var(--acc);border-color:var(--acc);transform:scale(1.4)}
+.empty3d{margin-top:24px;pointer-events:auto}
+
+/* бренды */
+
+footer{position:relative;z-index:2;padding:12vh clamp(16px,4vw,40px) 32px;background:linear-gradient(transparent,var(--dark) 30%)}
+.flogo{font-family:var(--d);font-size:clamp(48px,7.5vw,96px);line-height:.82}
+.fcols{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;align-items:flex-start}   /* логотип и «Магазин» — по одной верхней линии */
+.fcols nav{display:flex;flex-direction:column;gap:10px}
+.fcols h5{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.fcols nav a{font-weight:600;transition:color .18s}
+.fcols nav a:hover{color:var(--acc)}
+.fbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+
+/* окно товара */
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .35s}
+.overlay.open{opacity:1;pointer-events:auto}
+.modal{position:fixed;z-index:41;top:50%;left:50%;width:min(940px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;
+  transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:all .45s cubic-bezier(.2,.8,.2,1);
+  background:var(--panel);border:1px solid var(--line);display:grid;grid-template-columns:1.05fr 1fr}
+.modal.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.m-ph{background:#ededed;display:grid;place-items:center;min-height:440px}
+.m-ph img{width:100%;height:100%;max-height:640px;object-fit:contain;display:block}
+.m-ph svg{width:70%}
+.m-in{position:relative;padding:40px 34px;display:flex;flex-direction:column}
+.m-x{position:absolute;top:12px;right:14px;font-size:28px;line-height:1;opacity:.6}
+.m-x:hover{opacity:1}
+.m-b{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.m-n{font-family:var(--d);font-size:clamp(30px,3vw,38px);line-height:.9;margin:10px 0 10px;text-transform:uppercase}
+.m-p{font-size:20px;font-weight:800}
+.m-p.sl{color:var(--acc)}
+.m-p s{font-size:15px;color:var(--mute);font-weight:500;margin-left:8px}
+.m-d{margin:20px 0;color:#cfcfcf;line-height:1.6;font-size:14px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.sizes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.size input{position:absolute;opacity:0;pointer-events:none}
+.size span{display:grid;place-items:center;min-width:52px;height:44px;padding:0 10px;border:1.5px solid var(--line);font-weight:700;font-size:14px;cursor:pointer;transition:all .18s}
+.size input:checked+span{background:var(--ink);color:#101010;border-color:var(--ink)}
+.size input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.size span:hover{border-color:var(--ink)}
+.size input:disabled+span{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.m-acts{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
+.m-acts .go{flex:1;justify-content:center;min-width:180px}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);z-index:60;background:var(--ink);color:#101010;padding:14px 22px;font-size:14px;font-weight:700;opacity:0;transition:all .35s;pointer-events:none}
+.toast.err{background:var(--acc);color:#fff}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* «Иммерсивные» буквы заголовков: каждая буква — отдельный элемент с чёрной толщиной,
+   влетает с поворотом, приподнимается при наведении; весь заголовок слегка поворачивается за мышью */
+.fx{transform:perspective(900px) rotateY(calc(var(--mx,0) * 7deg)) rotateX(calc(var(--my,0) * -6deg));transform-style:preserve-3d;transition:transform .25s ease-out}
+.fx .w{display:inline-block;white-space:nowrap}
+.fx .ch{display:inline-block;transform-origin:50% 85%;
+  text-shadow:0 1px 0 #2a2a2a,0 2px 0 #222,0 3px 0 #1a1a1a,0 4px 0 #121212,0 5px 0 #0a0a0a,0 6px 0 #000,0 10px 16px rgba(0,0,0,.75);
+  animation:fx-in .9s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i) * 38ms + .08s);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.fx .ch:hover{transform:translateY(-.12em) rotateX(28deg) scale(1.08)}
+@keyframes fx-in{from{opacity:0;transform:translateY(.55em) rotateX(-95deg)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fx{transform:none}.fx .ch{animation:none;transition:none}.fx .ch:hover{transform:none}}
+
+/* курсор */
+.cur,.ring{position:fixed;top:0;left:0;z-index:100;pointer-events:none;border-radius:50%}
+.cur{width:6px;height:6px;background:var(--acc)}
+.ring{width:38px;height:38px;border:1.5px solid rgba(241,241,241,.45);transition:width .3s,height .3s,border-color .3s}
+.ring.hov{width:56px;height:56px;border-color:rgba(241,241,241,.8)}
+@media (hover:none){.cur,.ring{display:none}}
+
+.loader{position:fixed;inset:0;z-index:200;background:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .8s .2s,visibility .8s .2s}
+.loader.done{opacity:0;visibility:hidden}
+.loader .lg{font-family:var(--d);font-size:64px;line-height:.85;text-align:center}
+.loader .bar{width:160px;height:2px;background:var(--line);overflow:hidden}
+.loader .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .35s}
+
+.noscript{position:relative;z-index:30;padding:120px 20px;text-align:center}
+
+@media (max-width:760px){
+  .top{flex-wrap:wrap;row-gap:12px}
+  .mainnav{order:3;width:100%;margin-left:0;gap:12px;justify-content:space-between}   /* все пункты видны — строкой под логотипом */
+  .mainnav a{font-size:13px}
+  .hero{padding-top:150px}
+  .modal{grid-template-columns:1fr}
+  .m-ph{min-height:280px;max-height:44vh}
+  .m-in{padding:26px 20px}
+  .dots,.wheel{display:none}
+  .hud{bottom:4vh}
+}
+@media (prefers-reduced-motion:reduce){.grain{animation:none}}
+</style>
+<link rel="stylesheet" href="/cases/dazein/static/css/fonts.css">
+</head>
+<body class="lock">
+<noscript><style>.loader{display:none}body.lock{overflow:auto}</style>
+  <div class="noscript"><p>3D-галерее нужен JavaScript.</p><p style="margin-top:16px"><a class="go" href="/cases/dazein/home.html">Открыть обычную версию ↗</a></p></div>
+</noscript>
+<div class="loader" id="loader"><div class="lg">DASEIN<br>STORE<span class="acc">_</span></div><div class="bar"><i id="lbar"></i></div></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain"></div><div class="vignette"></div>
+<div class="cur" id="cur"></div><div class="ring" id="ring"></div>
+
+<header class="top">
+  <a class="logo logo-ds" href="/cases/dazein/index.html" aria-label="DASEIN STORE — на главную">
+<svg class="ds-mark" viewBox="0 0 50 47" aria-hidden="true" focusable="false">
+  <path fill="#fff" fill-rule="evenodd" d="M3 4H13Q24 4 24 15V29Q24 40 13 40H3ZM10 11V33H13Q17 33 17 29V15Q17 11 13 11Z"/>
+  <path fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" d="M44.5 13Q44.5 7.5 39 7.5H34.5Q29.5 7.5 29.5 12.5V15Q29.5 20 34.5 20.6L39.5 21.4Q44.5 22.2 44.5 27.2V31.5Q44.5 36.5 39.5 36.5H35Q29.5 36.5 29.5 31"/>
+  <rect x="34" y="42.5" width="13" height="3.4" rx="1" fill="#e4002b"/>
+</svg></a>
+  <nav class="mainnav">
+    <a href="/cases/dazein/catalog.html">Каталог</a>
+    <a href="/cases/dazein/brands.html">Бренды</a>
+    <a href="/cases/dazein/catalog.html">Избранное</a>
+    <a class="keep cart-link" href="/cases/dazein/cart.html">Корзина</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    
+    <h1 class="sr">DASEIN STORE</h1>
+    <div class="quote">
+      <p>«Такой вещи как человек, являющейся человеком благодаря самому себе, не существует»</p>
+      <small>— Мартин Хайдеггер</small>
+    </div>
+    <span class="wheel" aria-hidden="true"><i></i></span>
+  </section>
+
+  <section class="collection" id="collection">
+    
+  </section>
+
+</main>
+
+<footer>
+  <div class="fcols">
+    <div class="flogo">DASEIN<br>STORE<span class="acc">_</span></div>
+    <nav>
+      <h5>Магазин</h5>
+      <a href="/cases/dazein/catalog.html">Каталог</a>
+      <a href="/cases/dazein/catalog.html">Новинки</a>
+      <a href="/cases/dazein/brands.html">Бренды</a>
+      <a href="/cases/dazein/catalog.html">Sale</a>
+    </nav>
+    <nav>
+      <h5>Покупателям</h5>
+      
+      <a href="/cases/dazein/cart.html">Корзина</a>
+      <a href="https://t.me/dasein_store_bot" rel="noopener">Связаться с нами</a>
+    </nav>
+  </div>
+  <div class="fbar"><span>© DASEIN STORE, 2026</span><span>Политика конфиденциальности</span><span>RU / ₽</span></div>
+</footer>
+
+<div class="hud" id="hud"><div class="b" id="hB"></div><div class="n" id="hN"></div><div class="pr" id="hP"></div><button class="go" id="hOpen" type="button" style="pointer-events:auto">Подробнее ↗</button></div>
+<div class="dots" id="dots"></div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mN">
+  <div class="m-ph" id="mPh"></div>
+  <div class="m-in">
+    <button class="m-x" type="button" data-close aria-label="Закрыть">×</button>
+    <div class="m-b" id="mB"></div>
+    <div class="m-n" id="mN"></div>
+    <div class="m-p" id="mP"></div>
+    <p class="m-d" id="mD"></p>
+    <form method="post" action="/cases/dazein/cart.html" id="mForm" style="display:flex;flex-direction:column;flex:1" data-demo-form>
+      <input type="hidden" name="id" id="mId">
+      <input type="hidden" name="next" value="/cases/dazein/index.html">
+      <div class="lbl">Размер</div>
+      <div class="sizes" id="mS"></div>
+      <div class="m-acts">
+        <button class="go" type="submit" id="mBuy">В корзину</button>
+        <a class="go ghost" id="mUrl" href="#">Страница товара ↗</a>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="application/json" id="items">[{"art": "\u003csvg viewBox=\"0 0 120 120\" aria-hidden=\"true\"\u003e\u003cpath d=\"M44 20 Q60 12 76 20 L92 34 L104 48 L94 58 L86 51 V106 H34 V51 L26 58 L16 48 L28 34 Z\" fill=\"#888888\"/\u003e\u003cpath d=\"M50 18 Q60 26 70 18\" stroke=\"#626262\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/\u003e\u003cpath d=\"M40 99 H80\" stroke=\"#626262\" stroke-width=\"3\" stroke-linecap=\"round\"/\u003e\u003c/svg\u003e", "b": "Nike", "cat": "\u0420\u0430\u0437\u043d\u043e\u0435", "d": "", "id": 2, "img": "/cases/dazein/img/120fc1a1d8e3.jpg", "n": "Nike LD-1000", "old": 0, "p": 7890, "s": [{"q": 1, "s": "46"}, {"q": 0, "s": "36"}, {"q": 0, "s": "37"}, {"q": 0, "s": "38"}, {"q": 0, "s": "39"}, {"q": 0, "s": "40"}, {"q": 0, "s": "41"}, {"q": 0, "s": "42"}, {"q": 0, "s": "43"}, {"q": 0, "s": "44"}, {"q": 0, "s": "45"}], "url": "/cases/dazein/p/2.html"}, {"art": "\u003csvg viewBox=\"0 0 120 120\" aria-hidden=\"true\"\u003e\u003cpath d=\"M44 20 Q60 12 76 20 L92 34 L104 48 L94 58 L86 51 V106 H34 V51 L26 58 L16 48 L28 34 Z\" fill=\"#888888\"/\u003e\u003cpath d=\"M50 18 Q60 26 70 18\" stroke=\"#626262\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/\u003e\u003cpath d=\"M40 99 H80\" stroke=\"#626262\" stroke-width=\"3\" stroke-linecap=\"round\"/\u003e\u003c/svg\u003e", "b": "Nike", "cat": "\u041e\u0431\u0443\u0432\u044c", "d": "", "id": 1, "img": "/cases/dazein/img/7e7c6120b7f6.jpg", "n": "Nike Dunk Low Retro", "old": 0, "p": 5990, "s": [{"q": 0, "s": "36"}, {"q": 0, "s": "37"}, {"q": 0, "s": "38"}, {"q": 0, "s": "39"}, {"q": 0, "s": "40"}, {"q": 0, "s": "41"}, {"q": 0, "s": "42"}, {"q": 0, "s": "43"}, {"q": 0, "s": "44"}, {"q": 0, "s": "45"}, {"q": 1, "s": "46"}], "url": "/cases/dazein/p/1.html"}]</script>
+<script type="application/json" id="flash">[]</script>
+<script src="/cases/dazein/static/js/demo.js"></script>
+<script src="/cases/dazein/static/js/three.min.js"></script>
+<script src="/cases/dazein/static/js/d3-objects.js"></script>
+<script src="/cases/dazein/static/js/inline-index-1.js"></script>
+
+
+</body>
+</html>

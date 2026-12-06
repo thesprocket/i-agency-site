@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Политика конфиденциальности — clutch-time.ru</title>
+<style>
+ /* === Purple Glass Theme (взято из style.css сайта) === */
+ :root{
+ --bg-root:#07050f;
+ --bg-glow-1:#7c3aed;
+ --bg-glow-2:#4c1d95;
+ --glass:rgba(255,255,255,0.04);
+ --glass-hover:rgba(255,255,255,0.07);
+ --glass-border:rgba(168,85,247,0.18);
+ --glass-border-active:rgba(192,132,252,0.45);
+ --purple:#a855f7;
+ --purple-light:#c084fc;
+ --purple-dark:#7e22ce;
+ --purple-glow:rgba(168,85,247,0.35);
+ --text:#f3eeff;
+ --text-muted:#9d8fb8;
+ --green:#34d399;
+ --radius:18px;
+ --radius-sm:12px;
+ --blur:blur(18px);
+ --font:"Segoe UI",system-ui,-apple-system,sans-serif;
+ --maxw:860px;
+ }
+
+ *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+ html,body{height:100%}
+ body{
+ font-family:var(--font);
+ color:var(--text);
+ background:var(--bg-root);
+ line-height:1.7;
+ overflow-x:hidden;
+ padding:44px 18px 90px;
+ position:relative;
+ -webkit-font-smoothing:antialiased;
+ }
+
+ /* размытые орбы на фоне, как на основном сайте */
+ body::before,body::after{
+ content:"";position:fixed;border-radius:50%;
+ filter:blur(80px);pointer-events:none;z-index:0;
+ animation:floatOrb 12s ease-in-out infinite alternate;
+ }
+ body::before{
+ width:480px;height:480px;top:-120px;left:-80px;
+ background:var(--bg-glow-1);opacity:.5;
+ }
+ body::after{
+ width:440px;height:440px;bottom:-140px;right:-100px;
+ background:var(--bg-glow-2);opacity:.5;
+ animation-delay:-6s;
+ }
+ @keyframes floatOrb{
+ from{transform:translate(0,0)}
+ to{transform:translate(40px,30px)}
+ }
+
+ .wrap{max-width:var(--maxw);margin:0 auto;position:relative;z-index:1}
+
+ .back{
+ display:inline-flex;align-items:center;gap:8px;
+ color:var(--text-muted);text-decoration:none;font-size:14px;
+ margin-bottom:26px;transition:color .2s;
+ }
+ .back:hover{color:var(--purple-light)}
+
+ .doc{
+ background:var(--glass);
+ border:1px solid var(--glass-border);
+ border-radius:var(--radius);
+ padding:46px 42px;
+ backdrop-filter:var(--blur);
+ -webkit-backdrop-filter:var(--blur);
+ box-shadow:0 20px 60px rgba(0,0,0,.35);
+ }
+
+ h1{font-size:31px;font-weight:700;letter-spacing:.3px;margin-bottom:6px;
+ background:linear-gradient(90deg,#fff,var(--purple-light));
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+ .updated{color:var(--text-muted);font-size:14px;margin-bottom:34px}
+
+ h2{
+ font-size:19px;font-weight:600;color:#fff;
+ margin:32px 0 12px;padding-left:14px;
+ border-left:3px solid var(--purple);
+ }
+ h2:first-of-type{margin-top:0}
+
+ p{margin:10px 0}
+ .num{color:var(--purple-light);font-weight:600;margin-right:4px}
+ a{color:var(--purple-light);text-decoration:none}
+ a:hover{text-decoration:underline}
+
+ ul{list-style:none;margin:10px 0 10px 4px}
+ ul li{position:relative;padding-left:20px;margin:7px 0}
+ ul li::before{content:'';position:absolute;left:2px;top:11px;
+ width:6px;height:6px;border-radius:50%;background:var(--purple)}
+
+ .contacts{
+ margin-top:34px;padding:18px 20px;
+ background:var(--purple-glow);
+ border:1px solid var(--glass-border-active);
+ border-radius:var(--radius-sm);font-size:15px;
+ }
+
+ footer{text-align:center;color:var(--text-muted);font-size:13px;margin-top:34px}
+
+ @media(max-width:560px){.doc{padding:32px 22px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+ <a href="/cases/clutch-time/index.html" class="back">← На главную</a>
+
+ <div class="doc">
+ <h1>Политика конфиденциальности</h1>
+ <div class="updated">Дата последнего обновления: 27 сентября 2026 г.</div>
+
+ <h2>1. Общие положения</h2>
+ <p><span class="num">1.1.</span>Настоящая Политика конфиденциальности (далее — «Политика») регулирует порядок обработки и защиты информации, которую Пользователь передаёт при использовании сайта clutch-time.ru (далее — «Сервис»).</p>
+ <p><span class="num">1.2.</span>Используя Сервис, Пользователь подтверждает своё согласие с условиями Политики. Если Пользователь не согласен с условиями — он обязан прекратить использование Сервиса.</p>
+
+ <h2>2. Сбор информации</h2>
+ <p><span class="num">2.1.</span>Сервис может собирать следующие типы данных:</p>
+ <ul>
+ <li>идентификаторы аккаунта (никнейм, SteamID, ID аккаунта и т.п.);</li>
+ <li>контактные данные, добровольно предоставленные Пользователем (например, e-mail);</li>
+ <li>техническую информацию (IP-адрес, данные о браузере, устройстве и операционной системе);</li>
+ <li>историю взаимодействий с Сервисом и историю покупок.</li>
+ </ul>
+ <p><span class="num">2.2.</span>Сервис не требует от Пользователя предоставления паспортных данных, документов, фотографий или другой личной информации, кроме минимально необходимой для работы.</p>
+
+ <h2>3. Использование информации</h2>
+ <p><span class="num">3.1.</span>Сервис может использовать полученную информацию исключительно для:</p>
+ <ul>
+ <li>обеспечения работы функционала сайта;</li>
+ <li>обработки платежей и предоставления оплаченных услуг (привилегий, VIP-статусов и иных цифровых услуг);</li>
+ <li>связи с Пользователем (в том числе для уведомлений и поддержки);</li>
+ <li>анализа и улучшения работы Сервиса.</li>
+ </ul>
+
+ <h2>4. Файлы cookies и аналитика</h2>
+ <p><span class="num">4.1.</span>Сайт может использовать файлы cookies и системы аналитики для корректной работы и улучшения качества обслуживания.</p>
+ <p><span class="num">4.2.</span>Пользователь может отключить cookies в настройках своего браузера, однако это может повлиять на работоспособность отдельных функций сайта.</p>
+
+ <h2>5. Обработка платежей</h2>
+ <p><span class="num">5.1.</span>Оплата услуг производится через сторонние платёжные системы. Платёжные данные (номера карт и т.п.) обрабатываются на стороне платёжной системы и Сервису не передаются и не хранятся.</p>
+ <p><span class="num">5.2.</span>Для обработки платежа Сервис может передавать платёжной системе минимально необходимую информацию (идентификатор заказа, сумму, идентификатор Пользователя).</p>
+ <p><span class="num">5.3.</span>Сервис хранит баланс внутренней валюты («монет») Пользователя и историю операций (дата, сумма пополнения, приобретённые услуги) — для зачисления монет, выдачи привилегий и рассмотрения обращений в службу поддержки.</p>
+
+ <h2>6. Передача информации третьим лицам</h2>
+ <p><span class="num">6.1.</span>Администрация не передаёт полученные данные третьим лицам, за исключением случаев:</p>
+ <ul>
+ <li>если это требуется по закону;</li>
+ <li>если это необходимо для исполнения обязательств перед Пользователем (например, при работе с платёжными системами);</li>
+ <li>если Пользователь сам дал на это согласие.</li>
+ </ul>
+
+ <h2>7. Хранение и защита данных</h2>
+ <p><span class="num">7.1.</span>Данные хранятся в течение срока, необходимого для достижения целей обработки.</p>
+ <p><span class="num">7.2.</span>Администрация принимает разумные меры для защиты данных, но не гарантирует абсолютную безопасность информации при передаче через интернет.</p>
+
+ <h2>8. Возрастное ограничение</h2>
+ <p><span class="num">8.1.</span>Сервис не предназначен для лиц младше 14 лет. Используя Сервис, Пользователь подтверждает, что достиг возраста, допустимого для самостоятельного согласия на обработку данных, либо получил согласие законного представителя.</p>
+
+ <h2>9. Отказ от ответственности</h2>
+ <p><span class="num">9.1.</span>Пользователь понимает и соглашается, что передача информации через интернет всегда сопряжена с рисками.</p>
+ <p><span class="num">9.2.</span>Администрация не несёт ответственности за утрату, кражу или раскрытие данных, если это произошло по вине третьих лиц или самого Пользователя.</p>
+
+ <h2>10. Изменения в Политике</h2>
+ <p><span class="num">10.1.</span>Администрация вправе изменять условия Политики. Актуальная редакция всегда доступна на данной странице.</p>
+ <p><span class="num">10.2.</span>Продолжение использования Сервиса после внесения изменений означает согласие Пользователя с новой редакцией Политики.</p>
+
+ <h2>11. Контакты</h2>
+ <p><span class="num">11.1.</span>По вопросам, связанным с обработкой персональных данных, Пользователь может обратиться:</p>
+ <div class="contacts">
+ 📧 <a href="mailto:clutchtime.support@gmail.com">clutchtime.support@gmail.com</a> &nbsp;•&nbsp; Telegram: <a href="https://t.me/ClutchTime_Support">@ClutchTime_Support</a>
+ </div>
+ </div>
+
+ <footer>
+  <nav style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-bottom:8px;">
+   <a href="/cases/clutch-time/index.html">На главную</a>
+   <a href="/cases/clutch-time/privacy.html">Пользовательское соглашение</a>
+   <a href="/cases/clutch-time/terms.html">Политика конфиденциальности</a>
+   <a href="https://t.me/ClutchTime_Support" target="_blank" rel="noopener">Поддержка: @ClutchTime_Support</a>
+   <a href="mailto:clutchtime.support@gmail.com">clutchtime.support@gmail.com</a>
+  </nav>
+  © 2026 clutch-time.ru · Кодовое слово: PlaVER
+ </footer>
+</div>
+</body>
+</html>

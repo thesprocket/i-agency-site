@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Manrope, Unbounded } from "next/font/google";
+import Script from "next/script";
+import { Manrope, Tenor_Sans, Unbounded } from "next/font/google";
 import "./globals.css";
 import { PHONE } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
@@ -17,9 +18,11 @@ const sans = Manrope({
   subsets: ["latin", "cyrillic"],
 });
 
-const mono = JetBrains_Mono({
-  variable: "--font-mono-face",
+/** Мелкие подписи капсом и цифры (класс font-mono — имя историческое, шрифт не моноширинный). */
+const label = Tenor_Sans({
+  variable: "--font-label-face",
   subsets: ["latin", "cyrillic"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -53,13 +56,17 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: скрипт темы меняет data-theme у <html> до гидратации.
-    <html lang="ru" className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`} suppressHydrationWarning>
+    <html lang="ru" className={`${display.variable} ${sans.variable} ${label.variable} antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
         {children}
         <ThemeSwitcher />
+        {/* Собственная аналитика I-agency: одна строка, ключ проекта — NEXT_PUBLIC_ANALYTICS_KEY (выдаётся в админке при сдаче сайта). */}
+        {process.env.NEXT_PUBLIC_ANALYTICS_KEY && (
+          <Script src="/t.js" data-key={process.env.NEXT_PUBLIC_ANALYTICS_KEY} strategy="afterInteractive" />
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSON_LD) }}

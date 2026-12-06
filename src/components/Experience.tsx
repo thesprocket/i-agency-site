@@ -119,10 +119,10 @@ export default function Experience() {
             </span>
           </span>
         </div>
-        <div className="font-mono absolute bottom-6 left-6 text-[11px] uppercase tracking-[0.2em] text-[var(--muted)] md:left-10">
+        <div className="font-mono absolute bottom-6 left-6 text-[12px] uppercase tracking-[0.12em] text-[var(--label)] md:left-10">
           I-agency / digital studio
         </div>
-        <div className="font-mono absolute bottom-6 right-6 text-[11px] tracking-[0.2em] text-[var(--muted)] md:right-10">
+        <div className="font-mono absolute bottom-6 right-6 text-[12px] tracking-[0.12em] text-[var(--label)] md:right-10">
           <span ref={counter}>000</span>
         </div>
       </div>
@@ -131,7 +131,7 @@ export default function Experience() {
         <button
           type="button"
           onClick={skip}
-          className="font-mono fixed bottom-5 left-1/2 z-30 -translate-x-1/2 px-3 py-2 text-[11px] uppercase tracking-[0.2em] text-[var(--muted)] transition-colors hover:text-white"
+          className="font-mono fixed bottom-5 left-1/2 z-30 -translate-x-1/2 px-3 py-2 text-[12px] uppercase tracking-[0.12em] text-[var(--label)] transition-colors hover:text-white"
         >
           Пропустить
         </button>
@@ -141,7 +141,7 @@ export default function Experience() {
 
       <main className="relative z-10">
         <section className="flex min-h-svh flex-col justify-end px-6 pb-32 md:justify-center md:px-10 md:pb-0">
-          <p className="js-fade font-mono mb-6 text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] md:mb-8">
+          <p className="js-fade font-mono mb-6 text-[12px] uppercase tracking-[0.14em] text-[var(--label)] md:mb-8">
             Веб-студия · дизайн · 3D · разработка
           </p>
           <h1 className="font-display text-[clamp(32px,5.4vw,104px)] font-medium leading-[1] tracking-[-0.035em]">
@@ -177,7 +177,7 @@ export default function Experience() {
         </section>
 
         <div
-          className="js-fade font-mono pointer-events-none fixed inset-x-0 bottom-0 z-10 flex items-end justify-between px-6 pb-6 text-[11px] uppercase tracking-[0.2em] text-[var(--muted)] md:px-10">
+          className="js-fade font-mono pointer-events-none fixed inset-x-0 bottom-0 z-10 flex items-end justify-between px-6 pb-6 text-[12px] uppercase tracking-[0.12em] text-[var(--label)] md:px-10">
           <span className="hidden sm:inline">Дизайн · 3D · Разработка</span>
           {done && <LoadBadge />}
         </div>

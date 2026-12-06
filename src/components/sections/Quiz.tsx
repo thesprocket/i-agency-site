@@ -1,6 +1,7 @@
 "use client";
 
 import gsap from "gsap";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { EMAIL, TELEGRAM } from "@/lib/content";
 import { QUIZ, REFS_MAX, briefText, type QuizAnswer } from "@/lib/quiz";
@@ -49,7 +50,7 @@ export default function Quiz() {
         body: JSON.stringify({ answers, company: honey.current?.value ?? "" }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; code?: string };
-      // Номер показываем, только если бриф действительно дошёл до нас.
+      // Номер показываем, только если бриф сохранён у нас (BR-0001…).
       setResult({ code: data.ok && data.code ? data.code : null });
     } catch {
       setResult({ code: null });
@@ -76,7 +77,7 @@ export default function Quiz() {
   return (
     <div className="quiz" id="quiz">
       <div className="quiz-top">
-        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--muted)]">
+        <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--label)]">
           {result ? "Готово" : atSummary ? "Проверьте ответы" : `Вопрос ${String(step + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`}
         </span>
         {step > 0 && !result && (
@@ -163,6 +164,13 @@ export default function Quiz() {
             <button type="button" className="btn-primary mt-6" disabled={sending} onClick={send}>
               {sending ? "Отправляем…" : "Получить номер брифа"} <span aria-hidden>→</span>
             </button>
+            <p className="quiz-note !mt-3 !text-[12px]">
+              Отправляя бриф, вы соглашаетесь с{" "}
+              <Link href="/privacy" className="underline decoration-1 underline-offset-4 hover:text-white">
+                политикой конфиденциальности
+              </Link>
+              .
+            </p>
           </div>
         )}
 

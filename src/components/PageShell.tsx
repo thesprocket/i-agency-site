@@ -12,7 +12,7 @@ export default function PageShell({ children }: { children: React.ReactNode }) {
   return (
     <div ref={root} className="page relative">
       <Header />
-      <main className="pt-16 md:pt-20">{children}</main>
+      <main className="pt-20 md:pt-24">{children}</main>
       <Footer />
     </div>
   );

@@ -24,7 +24,7 @@ export default function Services() {
             style={{ transitionDelay: `${(i % 3) * 80}ms` }}
           >
             <div className="flex items-start justify-between">
-              <span className="font-mono text-[11px] tracking-[0.2em] text-[var(--muted)]">{s.n}</span>
+              <span className="font-mono text-[12px] tracking-[0.12em] text-[var(--label)]">{s.n}</span>
               <span className="service-arrow" aria-hidden>
                 →
               </span>

@@ -5,8 +5,8 @@ export default function SectionHead({ index, label, title, aside }: Props) {
   return (
     <div className="mb-14 grid gap-8 md:mb-20 md:grid-cols-12 md:items-end">
       <div className="md:col-span-8">
-        <p className="reveal font-mono mb-6 text-[11px] uppercase tracking-[0.22em] text-[var(--muted)]">
-          <span className="text-white">{index}</span> / {label}
+        <p className="reveal font-mono mb-6 text-[12px] uppercase tracking-[0.14em] text-[var(--label)]">
+          {index} / {label}
         </p>
         <h1 className="reveal font-display text-[clamp(30px,4.6vw,76px)] font-medium leading-[1.02] tracking-[-0.035em]">
           {title}

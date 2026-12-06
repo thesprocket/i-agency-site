@@ -5,8 +5,8 @@ export default function NotFound() {
   return (
     <PageShell>
       <section className="section flex min-h-[70svh] flex-col justify-center">
-        <p className="font-mono mb-6 text-[11px] uppercase tracking-[0.22em] text-[var(--muted)]">
-          <span className="text-white">404</span> / Страница не найдена
+        <p className="font-mono mb-6 text-[12px] uppercase tracking-[0.14em] text-[var(--label)]">
+          404 / Страница не найдена
         </p>
         <h1 className="font-display text-[clamp(40px,8vw,140px)] font-medium leading-[0.95] tracking-[-0.045em]">
           Такой страницы

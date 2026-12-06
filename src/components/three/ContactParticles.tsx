@@ -19,6 +19,14 @@ export const PARTICLE_COUNT = 3200;
 const RADIUS = 1;
 const PUSH_RADIUS = 0.42; // в единицах сцены: насколько далеко от курсора разлетаются точки
 const PUSH = 0.32; // максимальный отлёт точки
+/**
+ * Холст в SCALE раз больше «рамки» сферы (блок справа на странице) и стоит по её центру:
+ * сфера может свободно уезжать за курсором и разлетаться, не упираясь в край холста.
+ * Угол обзора увеличен так, что внутри рамки картинка та же, что раньше (fov 35° при z = 4,4).
+ */
+const SCALE = 2;
+const FRAME_FOV = 35;
+const FOV = (2 * Math.atan(SCALE * Math.tan(THREE.MathUtils.degToRad(FRAME_FOV / 2))) * 180) / Math.PI;
 const INTERACTIVE = "a, button, input, textarea, select, label, [role='button'], [role='radio'], [role='checkbox']";
 
 type Data = { geom: THREE.BufferGeometry; rest: Float32Array; pos: Float32Array; vel: Float32Array };
@@ -69,8 +77,10 @@ function Sphere({ reduce }: { reduce: boolean }) {
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       const r = gl.domElement.getBoundingClientRect();
-      pointer.current.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-      pointer.current.y = -(((e.clientY - r.top) / r.height) * 2 - 1);
+      // Координаты курсора — относительно «рамки» сферы (холст в SCALE раз больше и стоит по её центру),
+      // поэтому движение сферы такое же, как было с холстом размером с рамку.
+      pointer.current.x = (((e.clientX - r.left) / r.width) * 2 - 1) * SCALE;
+      pointer.current.y = -(((e.clientY - r.top) / r.height) * 2 - 1) * SCALE;
       pointer.current.inside = true;
     };
     const onLeave = () => (pointer.current.inside = false);
@@ -125,7 +135,7 @@ function Sphere({ reduce }: { reduce: boolean }) {
 
     // Курсор → точка на плоскости через центр сферы → в координаты сферы.
     p.mix += ((p.inside ? 1 : 0) - p.mix) * k;
-    ray.current.setFromCamera(new THREE.Vector2(p.x, p.y), camera);
+    ray.current.setFromCamera(new THREE.Vector2(p.x / SCALE, p.y / SCALE), camera);
     const ok = ray.current.ray.intersectPlane(plane.current, hit.current);
     g.updateMatrixWorld();
     inv.current.copy(g.matrixWorld).invert();
@@ -172,13 +182,17 @@ function Sphere({ reduce }: { reduce: boolean }) {
 export default function ContactParticles() {
   const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   return (
-    <Canvas
-      dpr={[1, 2]}
-      camera={{ position: [0, 0, 4.4], fov: 35 }}
-      gl={{ antialias: true, alpha: true }}
-      frameloop={reduce ? "demand" : "always"}
-    >
-      <Sphere reduce={reduce} />
-    </Canvas>
+    <div className="orb-canvas">
+      <Canvas
+        dpr={[1, 1.5]}
+        camera={{ position: [0, 0, 4.4], fov: FOV }}
+        gl={{ antialias: true, alpha: true }}
+        frameloop={reduce ? "demand" : "always"}
+        // Холст заходит под текст и квиз: клики должны проходить сквозь него (курсор слушаем на window).
+        style={{ pointerEvents: "none" }}
+      >
+        <Sphere reduce={reduce} />
+      </Canvas>
+    </div>
   );
 }
