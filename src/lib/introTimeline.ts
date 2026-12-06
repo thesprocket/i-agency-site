@@ -1,5 +1,5 @@
 import gsap from "gsap";
-import type { SceneApi } from "@/components/three/Scene";
+import type { SceneApi } from "@/lib/stage";
 import { motion } from "@/lib/motion";
 
 const WORD = "I-agency";

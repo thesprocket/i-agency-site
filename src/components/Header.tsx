@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { ViewTransition, useEffect, useState } from "react";
 import LogoMark from "@/components/LogoMark";
 import { NAV } from "@/lib/nav";
 
@@ -38,6 +38,8 @@ export default function Header({ intro = false }: { intro?: boolean }) {
 
   return (
     <>
+      {/* При переходе между страницами шапка стоит на месте и не растворяется вместе с текстом. */}
+      <ViewTransition name="site-header" share="header-stay" default="none">
       <header
         className={`${intro ? "js-fade " : ""}site-header fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-6 md:px-10 ${scrolled && !open ? "is-scrolled py-3 md:py-4" : "py-5 md:py-7"}`}
       >
@@ -83,6 +85,7 @@ export default function Header({ intro = false }: { intro?: boolean }) {
           </span>
         </div>
       </header>
+      </ViewTransition>
 
       <div
         id="mobile-menu"

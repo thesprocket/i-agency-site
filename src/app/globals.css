@@ -96,6 +96,64 @@ body {
   background: radial-gradient(120% 90% at 50% 42%, var(--glow) 0%, var(--glow-mid) 48%, var(--black) 100%);
 }
 
+/* Общий 3D-холст сайта (Stage.tsx): знак главной и сфера «Контактов». Лежит над фоном, под текстом (z-10). */
+.stage-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  view-transition-name: stage-canvas;
+}
+.stage-canvas canvas {
+  pointer-events: none;
+}
+/* На паузе (на странице нет 3D и пыль погасла) холст скрыт: слой не лежит под текстом. */
+.stage-canvas[data-running="false"] {
+  visibility: hidden;
+}
+
+/* Переходы между страницами (React <ViewTransition> в layout.tsx и Header.tsx).
+   Текст: старая страница уходит чуть вверх в дымку, новая проявляется снизу. */
+::view-transition-old(.page) {
+  animation: page-out 420ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+::view-transition-new(.page) {
+  animation: page-in 620ms cubic-bezier(0.2, 0, 0, 1) 200ms both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(-24px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(24px);
+  }
+}
+/* 3D-холст во время перехода живой: старый снимок прячем, новый показываем без анимации —
+   иначе браузер подменил бы его застывшей картинкой. Шапка стоит на месте и не размывается. */
+::view-transition-group(stage-canvas),
+::view-transition-new(stage-canvas),
+::view-transition-group(.header-stay),
+::view-transition-new(.header-stay) {
+  animation: none;
+}
+::view-transition-old(stage-canvas),
+::view-transition-old(.header-stay) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* Плёночное зерно поверх всего. */
 body::after {
   content: "";
@@ -417,17 +475,12 @@ body::after {
   display: flex;
   align-items: center;
 }
-/* Рамка сферы: её размер и место. Сам холст (.orb-canvas) вдвое больше и стоит по центру рамки,
-   чтобы точки при движении за курсором не обрезались краем (ContactParticles, SCALE = 2). */
+/* Рамка сферы: её размер и место. Саму сферу рисует общий 3D-холст (Stage.tsx) точно в этой рамке;
+   прозрачность сферы он берёт из --orb-alpha. */
 .contact-orb-pin > div {
   position: relative;
   width: 100%;
   aspect-ratio: 1;
-}
-.orb-canvas {
-  position: absolute;
-  inset: -50%;
-  pointer-events: none;
 }
 /* Планшеты и узкие ноутбуки (768–1179 px): рядом с колонкой текста (до 720 px) сфера не помещается
    и ложилась на квиз. Здесь она стоит полупрозрачным фоном сверху справа, как на телефоне. */
@@ -436,7 +489,7 @@ body::after {
     bottom: auto;
     right: -12vw;
     width: 50vw;
-    opacity: 0.45;
+    --orb-alpha: 0.45;
   }
   .contact-orb-pin {
     position: static;

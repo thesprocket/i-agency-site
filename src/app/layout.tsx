@@ -7,6 +7,8 @@ import { THEME_INIT_SCRIPT } from "@/lib/themes";
 import ThemeSwitcher from "@/components/ThemeSwitcher";
 import ConsentBanner from "@/components/ConsentBanner";
 import ConsentAnalytics from "@/components/ConsentAnalytics";
+import StageMount from "@/components/three/StageMount";
+import { ViewTransition } from "react";
 
 const display = Unbounded({
   variable: "--font-display-face",
@@ -62,7 +64,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
-        {children}
+        {/* Общий 3D-холст на весь сайт; при переходе между страницами текст растворяется (globals.css). */}
+        <StageMount />
+        <ViewTransition default="page">{children}</ViewTransition>
         <ThemeSwitcher />
         <ConsentBanner />
         <ConsentAnalytics />

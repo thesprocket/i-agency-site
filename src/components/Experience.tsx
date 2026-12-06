@@ -1,10 +1,9 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import gsap from "gsap";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { SceneApi } from "@/components/three/Scene";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type SceneApi, arrivedInApp, stageNav, stageServerSnapshot, stageSnapshot, subscribeStage } from "@/lib/stage";
 import { buildIntroTimeline } from "@/lib/introTimeline";
 import { layoutCaption } from "@/lib/introCaption";
 import { SLOGAN, buildSloganLoop } from "@/lib/sloganLoop";
@@ -12,9 +11,7 @@ import Magnetic from "@/components/Magnetic";
 import LoadBadge from "@/components/LoadBadge";
 import Header from "@/components/Header";
 import LogoMark from "@/components/LogoMark";
-import WebGLGuard, { useWebGL } from "@/components/three/WebGLGuard";
-
-const Scene = dynamic(() => import("@/components/three/Scene"), { ssr: false });
+import { useWebGL } from "@/components/three/WebGLGuard";
 
 const SEEN_KEY = "ia-intro-seen";
 
@@ -37,16 +34,13 @@ export default function Experience() {
   const capLogo = useRef<HTMLSpanElement>(null);
   const capWord = useRef<HTMLSpanElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
-  const [sceneApi, setApi] = useState<SceneApi | null>(null);
   const [done, setDone] = useState(false);
+  // Знак рисует общий 3D-холст (Stage.tsx); отсюда им управляет таймлайн интро.
+  const stage = useSyncExternalStore(subscribeStage, stageSnapshot, stageServerSnapshot);
   // 3D есть, только если браузер умеет WebGL и холст не упал при создании.
   const webgl = useWebGL();
-  const [sceneFailed, setSceneFailed] = useState(false);
-  const flat = !webgl || sceneFailed;
-  const api = flat ? FLAT_API : sceneApi;
-  const onSceneFail = useCallback(() => setSceneFailed(true), []);
-
-  const onReady = useCallback((a: SceneApi) => setApi(a), []);
+  const flat = !webgl || stage.failed;
+  const api = flat ? FLAT_API : stage.api;
 
   // Слоган: после интро слова по очереди «выделяются», бесконечно, с равными таймингами.
   useEffect(() => {
@@ -98,11 +92,18 @@ export default function Experience() {
         tl.pause(Number(freezeAt), false);
       } else if (flat || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         tl.progress(1);
+      } else if (seen && arrivedInApp()) {
+        // Вернулись на главную с другой страницы сайта: знак сразу на месте в hero —
+        // общий холст собирает его из точек сферы или из пыли («превращение на месте»).
+        tl.progress(1);
+        return;
       } else if (seen) {
-        // Повторный визит (например, возврат с другой страницы): интро не повторяем,
+        // Главную открыли заново в той же сессии: интро не повторяем,
         // знак уже прорисован, сразу плавный переход в hero.
         tl.seek("hero", false);
       }
+      // Во всех остальных случаях знак показывает само интро: превращения из точек нет.
+      stageNav.logoIntro = true;
     }, root);
 
     const onKey = (e: KeyboardEvent) => {
@@ -120,11 +121,10 @@ export default function Experience() {
   const skip = () => tlRef.current?.progress(1);
 
   return (
-    <div ref={root} className={done ? "relative" : "relative h-svh overflow-hidden"}>
+    <div ref={root} data-stage-anchor="logo" className={done ? "relative" : "relative h-svh overflow-hidden"}>
+      {/* Фон сцены. Сам знак — в общем холсте поверх фона; без WebGL здесь стоит плоский знак. */}
       <div className="stage fixed inset-0" aria-hidden>
-        <WebGLGuard onFail={onSceneFail} fallback={<LogoMark className="flat-logo" title="" />}>
-          <Scene onReady={onReady} />
-        </WebGLGuard>
+        {flat && <LogoMark className="flat-logo" title="" />}
       </div>
 
       {/* Интро: знак встаёт в строку, справа печатается название. */}

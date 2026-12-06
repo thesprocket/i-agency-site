@@ -1,11 +1,5 @@
-"use client";
-
-import dynamic from "next/dynamic";
 import { CONTACTS } from "@/lib/content";
 import Quiz from "@/components/sections/Quiz";
-import WebGLGuard from "@/components/three/WebGLGuard";
-
-const ContactParticles = dynamic(() => import("@/components/three/ContactParticles"), { ssr: false });
 
 export default function Contact() {
   return (
@@ -13,12 +7,9 @@ export default function Contact() {
       {/* Сфера из частиц справа, на заднем плане; на десктопе держится в экране при прокрутке. */}
       <div className="contact-orb" aria-hidden>
         <div className="contact-orb-pin">
-          <div>
-            {/* Без WebGL сферы просто нет: страница остаётся рабочей. */}
-            <WebGLGuard>
-              <ContactParticles />
-            </WebGLGuard>
-          </div>
+          {/* Рамка сферы. Саму сферу рисует общий 3D-холст (Stage.tsx) точно в этой рамке.
+              Без WebGL сферы просто нет: страница остаётся рабочей. */}
+          <div data-stage-anchor="sphere" />
         </div>
       </div>
       <div className="contact-text relative z-10 flex max-w-[680px] flex-col items-start text-left">
