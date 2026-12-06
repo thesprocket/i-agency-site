@@ -1,6 +1,7 @@
 /**
  * Хостинг сайтов клиентов. У каждого клиента свой аккаунт Timeweb, платит он сам и напрямую в Timeweb:
  * мы денег не принимаем, с API Timeweb не работаем и паролей от хостинга не храним — только логин, домен, тариф и дату оплаты.
+ * На сайте оплаты нет совсем (решение руководителя, 7 декабря 2026): в кабинете одна кнопка «Перейти на хостинг».
  *
  * Права: функции client* получают projectId из сессии клиента и работают только с сайтами этого проекта;
  * функции admin* вызываются только после проверки сессии админа (см. /api/admin/hosting).
@@ -30,13 +31,16 @@ export class HostingError extends Error {
   }
 }
 
-const DEFAULT_PAYMENT_URL = "https://timeweb.com/ru/";
+const DEFAULT_HOSTING_URL = "https://timeweb.com/ru/";
 
-/** Ссылки из настроек (.env.local). Реферальной по умолчанию нет: её WMID задаёт руководитель. */
+/**
+ * Ссылки из настроек (.env.local). hostingUrl — куда ведёт кнопка «Перейти на хостинг» (TIMEWEB_URL; прежнее имя
+ * TIMEWEB_PAYMENT_URL тоже понимается). Реферальной по умолчанию нет: её WMID задаёт руководитель.
+ */
 export function hostingLinks() {
-  const paymentUrl = safeHttpsUrl(process.env.TIMEWEB_PAYMENT_URL, DEFAULT_PAYMENT_URL);
+  const hostingUrl = safeHttpsUrl(process.env.TIMEWEB_URL || process.env.TIMEWEB_PAYMENT_URL, DEFAULT_HOSTING_URL);
   const refUrl = safeHttpsUrl(process.env.TIMEWEB_REF_URL, "");
-  return { paymentUrl, refUrl, connectUrl: refUrl || paymentUrl };
+  return { hostingUrl, refUrl, connectUrl: refUrl || hostingUrl };
 }
 
 export type HostingSite = {
@@ -59,6 +63,7 @@ export type HostingRequest = {
   projectTitle: string;
   clientLogin: string;
   domain: string;
+  /** "paid" — уведомления «Я оплатил» из прежней версии (кнопку убрали 7 декабря 2026). */
   kind: "paid" | "connect";
   login: string;
   createdAt: number;
@@ -92,34 +97,8 @@ const ownSite = (siteId: unknown, projectId: number) =>
 /** Сайты проекта для кабинета: без внутреннего комментария менеджера. */
 export function clientHosting(projectId: number) {
   const sites = db().prepare("SELECT * FROM hosting_sites WHERE project_id = ? ORDER BY id").all(projectId).map(toSite);
-  const { paymentUrl, connectUrl } = hostingLinks();
-  return { paymentUrl, connectUrl, sites };
-}
-
-const PAID_WINDOW_MS = 3600_000;
-
-/** «Я оплатил»: запись для менеджера и сообщение в Telegram. Не чаще раза в час на сайт. */
-export async function clientPaid(projectId: number, siteId: unknown) {
-  const row = ownSite(siteId, projectId);
-  if (!row) throw new HostingError("Сайт не найден", 404);
-  const site = toSite(row);
-  if (!site.timewebLogin) throw new HostingError("Хостинг для этого сайта ещё не подключён");
-  const wait = rateHit([{ key: `hosting-paid:${site.id}`, limit: 1, windowMs: PAID_WINDOW_MS }]);
-  if (wait > 0) throw new HostingError("Уведомление уже отправлено. Менеджер проверит оплату и обновит дату.", 429, wait);
-  db().prepare("INSERT INTO hosting_requests (site_id, project_id, kind, login, created_at) VALUES (?, ?, 'paid', ?, ?)").run(
-    site.id, projectId, site.timewebLogin, now(),
-  );
-  await sendTelegram(
-    [
-      "Хостинг: клиент сообщил об оплате",
-      `Проект: ${projectTitle(projectId)}`,
-      `Сайт: ${site.domain || "домен не указан"}`,
-      `Логин Timeweb: ${site.timewebLogin}`,
-      `Оплачено до (по нашим данным): ${fmtDMY(site.paidUntil) || "не указано"}`,
-      "",
-      "Проверьте оплату в Timeweb и обновите дату: Панель администратора → Хостинг клиентов.",
-    ].join("\n"),
-  );
+  const { hostingUrl, connectUrl } = hostingLinks();
+  return { hostingUrl, connectUrl, sites };
 }
 
 /**

@@ -97,32 +97,21 @@ test("клиент видит только сайты своего проект�
 test("клиент не может действовать с чужим сайтом", async () => {
   const a = project("Гамма");
   const b = project("Дельта");
-  const foreign = addSite(b, { domain: "delta.ru", timewebLogin: "cy333", paidUntil: today(3) });
+  addSite(b, { domain: "delta.ru", timewebLogin: "cy333", paidUntil: today(3) });
   const foreignEmpty = addSite(b, { domain: "delta2.ru" });
-  await assert.rejects(hosting.clientPaid(a, foreign), (e: Error & { status?: number }) => e.status === 404);
   await assert.rejects(hosting.clientConnect(a, foreignEmpty, "hacker1"), (e: Error & { status?: number }) => e.status === 404);
-  await assert.rejects(hosting.clientPaid(a, "1 OR 1=1"), (e: Error & { status?: number }) => e.status === 404);
+  await assert.rejects(hosting.clientConnect(a, "1 OR 1=1", "hacker1"), (e: Error & { status?: number }) => e.status === 404);
   assert.equal(Number(db().prepare("SELECT COUNT(*) AS n FROM hosting_requests WHERE project_id = ?").get(b)!.n), 0);
   assert.equal(String(db().prepare("SELECT pending_login FROM hosting_sites WHERE id = ?").get(foreignEmpty)!.pending_login), "");
 });
 
-test("«Я оплатил» — не чаще раза в час на сайт", async () => {
+test("оплаты на сайте нет: у кабинета нет действия «Я оплатил», в ответе — только ссылка на хостинг", () => {
   const p = project("Эпсилон");
-  const site = addSite(p, { domain: "eps.ru", timewebLogin: "cy444", paidUntil: today(2) });
-  await hosting.clientPaid(p, site);
-  await assert.rejects(hosting.clientPaid(p, site), (e: Error & { status?: number; retryAfter?: number }) => e.status === 429 && (e.retryAfter ?? 0) > 3500);
-  await assert.rejects(hosting.clientPaid(p, site), (e: Error & { status?: number }) => e.status === 429);
-  assert.equal(Number(db().prepare("SELECT COUNT(*) AS n FROM hosting_requests WHERE site_id = ? AND kind = 'paid'").get(site)!.n), 1);
-  // Через час можно снова.
-  db().prepare("UPDATE rate_hits SET at = at - 3600001 WHERE key = ?").run(`hosting-paid:${site}`);
-  await hosting.clientPaid(p, site);
-  assert.equal(Number(db().prepare("SELECT COUNT(*) AS n FROM hosting_requests WHERE site_id = ? AND kind = 'paid'").get(site)!.n), 2);
-});
-
-test("«Я оплатил» недоступно, пока хостинг не подключён", async () => {
-  const p = project("Дзета");
-  const site = addSite(p, { domain: "zeta.ru" });
-  await assert.rejects(hosting.clientPaid(p, site), (e: Error & { status?: number }) => e.status === 400);
+  addSite(p, { domain: "eps.ru", timewebLogin: "cy444", paidUntil: today(2) });
+  assert.equal("clientPaid" in hosting, false);
+  const view = hosting.clientHosting(p);
+  assert.equal(view.hostingUrl, "https://timeweb.com/ru/");
+  assert.equal("paymentUrl" in view, false);
 });
 
 test("заявка на подключение: «На проверке» до подтверждения менеджером", async () => {

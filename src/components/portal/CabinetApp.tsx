@@ -12,7 +12,7 @@ import { api, fmtDate, type ProjectView } from "@/lib/portal";
 /**
  * Кабинет клиента. Всё только для чтения, данные отдаёт сервер после проверки сессии.
  * Пока сайт в работе — этапы, прогресс и требования; после сдачи — аналитика сайта.
- * Блок «Хостинг» (оплата и подключение в Timeweb) виден всегда.
+ * Блок «Хостинг» (данные хостинга и кнопка «Перейти на хостинг») виден всегда.
  */
 export default function CabinetApp() {
   const [state, setState] = useState<{ login: string; project: ProjectView } | null | undefined>(undefined);

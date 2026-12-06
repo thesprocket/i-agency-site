@@ -6,11 +6,11 @@ import { api } from "@/lib/portal";
 import type { HostingSite } from "@/lib/server/hosting";
 import { CopyButton, StatusBadge } from "./HostingBits";
 
-type Data = { paymentUrl: string; connectUrl: string; sites: HostingSite[] };
-type ApiError = Error & { status?: number; data?: { retryAfter?: number } };
+type Data = { hostingUrl: string; connectUrl: string; sites: HostingSite[] };
 
 /**
- * Блок «Хостинг» в кабинете клиента. Клиент платит за хостинг сам, на сайте Timeweb: мы денег не принимаем.
+ * Блок «Хостинг» в кабинете клиента. Оплаты на нашем сайте нет (решение руководителя, 7 декабря 2026):
+ * одна кнопка «Перейти на хостинг» открывает Timeweb, там клиент сам управляет хостингом и платит.
  * Данные и права проверяет сервер (/api/cabinet/hosting): здесь видны только сайты своего проекта.
  */
 export default function HostingBlock() {
@@ -46,32 +46,12 @@ export default function HostingBlock() {
 function SiteCard({ site, data, onData }: { site: HostingSite | null; data: Data; onData: (d: Data) => void }) {
   return (
     <div className="card">
-      {site?.timewebLogin ? <Connected site={site} data={data} onData={onData} /> : <NotConnected site={site} data={data} onData={onData} />}
+      {site?.timewebLogin ? <Connected site={site} data={data} /> : <NotConnected site={site} data={data} onData={onData} />}
     </div>
   );
 }
 
-function Connected({ site, data, onData }: { site: HostingSite; data: Data; onData: (d: Data) => void }) {
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
-
-  const paid = async () => {
-    setBusy(true);
-    setNote(null);
-    try {
-      onData(await api<Data>("/api/cabinet/hosting", { action: "paid", siteId: site.id }));
-      setNote({ ok: true, text: "Спасибо! Менеджер проверит оплату и обновит дату." });
-    } catch (e) {
-      const err = e as ApiError;
-      if (err.status === 429) {
-        const min = Math.max(1, Math.ceil((err.data?.retryAfter ?? 3600) / 60));
-        setNote({ ok: true, text: `Уведомление уже отправлено — менеджер проверит оплату. Повторить можно через ${min} мин.` });
-      } else setNote({ ok: false, text: err.message });
-    } finally {
-      setBusy(false);
-    }
-  };
-
+function Connected({ site, data }: { site: HostingSite; data: Data }) {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -107,23 +87,11 @@ function Connected({ site, data, onData }: { site: HostingSite; data: Data; onDa
         </div>
       </dl>
 
-      <div className="mt-6 flex flex-wrap gap-3">
-        <a className="btn-primary !px-6 !py-3" href={data.paymentUrl} target="_blank" rel="noopener noreferrer">
-          Оплатить хостинг <span aria-hidden>&nbsp;↗</span>
+      <div className="mt-6">
+        <a className="btn-primary !px-6 !py-3" href={data.hostingUrl} target="_blank" rel="noopener noreferrer">
+          Перейти на хостинг <span aria-hidden>&nbsp;↗</span>
         </a>
-        <button type="button" className="btn-ghost !px-6 !py-3" disabled={busy} onClick={paid}>
-          {busy ? "Отправляем…" : "Я оплатил"}
-        </button>
       </div>
-      <p className="muted mt-4 max-w-[64ch] text-[14px] leading-relaxed">
-        На сайте Timeweb нажмите «Оплата услуг» вверху страницы, вставьте ваш логин (или домен) и выберите способ оплаты: карта, СБП
-        или ЮMoney.
-      </p>
-      {note && (
-        <p className={`mt-3 text-[14px] ${note.ok ? "" : "form-error"}`} role="status">
-          {note.text}
-        </p>
-      )}
     </>
   );
 }
@@ -169,7 +137,7 @@ function NotConnected({ site, data, onData }: { site: HostingSite | null; data: 
         <>
           <p className="mt-5 max-w-[64ch] text-[15px] leading-relaxed">
             Логин <span className="break-all font-mono">{pending}</span> отправлен менеджеру и ждёт проверки. Когда его подтвердят, здесь
-            появятся дата оплаты и кнопка «Оплатить хостинг».
+            появятся данные хостинга и кнопка «Перейти на хостинг».
           </p>
           <button type="button" className="btn-sm mt-4" onClick={() => setEdit(true)}>
             Указать другой логин

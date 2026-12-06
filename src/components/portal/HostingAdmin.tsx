@@ -7,7 +7,7 @@ import type { HostingRequest, HostingSiteAdmin } from "@/lib/server/hosting";
 import { CopyButton, StatusBadge } from "./HostingBits";
 
 type Data = {
-  paymentUrl: string;
+  hostingUrl: string;
   refUrl: string;
   sites: HostingSiteAdmin[];
   requests: HostingRequest[];
@@ -18,7 +18,7 @@ type Draft = { siteId: number | null; projectId: number; domain: string; timeweb
 
 const FILTERS: (HostingStatus | "all")[] = ["all", "soon", "overdue", "pending", "active", "nodate", "none"];
 
-/** Хостинг клиентов: список сайтов, уведомления «Я оплатил», заявки на подключение. Клиент платит сам в Timeweb. */
+/** Хостинг клиентов: список сайтов и заявки на подключение. Клиент платит сам в Timeweb, на нашем сайте оплаты нет. */
 export default function HostingAdmin({ onAuthLost }: { onAuthLost: () => void }) {
   const [data, setData] = useState<Data | null>(null);
   const [filter, setFilter] = useState<HostingStatus | "all">("all");
@@ -115,7 +115,7 @@ export default function HostingAdmin({ onAuthLost }: { onAuthLost: () => void })
           {open.map((r) => (
             <RequestRow key={r.id} r={r} busy={busy} act={act} />
           ))}
-          {open.length === 0 && <p className="muted py-3 text-[14px]">Новых уведомлений и заявок нет.</p>}
+          {open.length === 0 && <p className="muted py-3 text-[14px]">Новых заявок на подключение нет.</p>}
         </div>
         {done.length > 0 && (
           <details className="mt-4">
