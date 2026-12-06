@@ -163,3 +163,19 @@ export function migrate(db) {
     }
   }
 }
+
+/** Срок хранения брифов, по которым работа не началась (политика конфиденциальности: 6 месяцев). */
+export const BRIEF_RETENTION_MONTHS = 6;
+
+/**
+ * Удалить брифы старше срока хранения. Бриф, по которому начат проект, не трогаем: он хранится вместе с проектом,
+ * пока клиент не попросит удалить. Возвращает число удалённых брифов.
+ */
+export function purgeOldBriefs(db, nowMs = Date.now()) {
+  const cutoff = new Date(nowMs);
+  cutoff.setMonth(cutoff.getMonth() - BRIEF_RETENTION_MONTHS);
+  const res = db
+    .prepare("DELETE FROM briefs WHERE created_at < ? AND id NOT IN (SELECT brief_id FROM projects)")
+    .run(cutoff.getTime());
+  return Number(res.changes);
+}

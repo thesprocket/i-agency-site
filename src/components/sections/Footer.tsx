@@ -1,5 +1,6 @@
 import Link from "next/link";
 import LogoMark from "@/components/LogoMark";
+import ConsentLink from "@/components/ConsentLink";
 import { CONTACTS } from "@/lib/content";
 
 const linkCls = "link-u transition-colors hover:text-white";
@@ -20,9 +21,12 @@ export default function Footer() {
             </a>
           ))}
         </div>
-        <Link href="/privacy" className={`${linkCls} mt-8 inline-block text-[13px] text-[var(--muted)]`}>
-          Политика конфиденциальности
-        </Link>
+        <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13px] text-[var(--muted)]">
+          <Link href="/privacy" className={linkCls}>
+            Политика конфиденциальности
+          </Link>
+          <ConsentLink className={linkCls} />
+        </div>
       </div>
     </footer>
   );

@@ -42,6 +42,7 @@
   }
 
   function send(data) {
+    if (w.__iaOff) return; // выключатель: сайт ставит его, если посетитель отказался от статистики
     data.k = key;
     data.v = vid;
     data.s = data.s || sid().id;

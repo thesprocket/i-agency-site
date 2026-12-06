@@ -9,7 +9,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import { migrate } from "./schema.mjs";
+import { migrate, purgeOldBriefs } from "./schema.mjs";
 
 function open(): DatabaseSync {
   const file = process.env.DATABASE_PATH || path.join(process.cwd(), "data", "iagency.db");
@@ -17,6 +17,8 @@ function open(): DatabaseSync {
   const db = new DatabaseSync(file, { timeout: 5000 });
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA synchronous = NORMAL;");
   migrate(db);
+  // Брифы старше срока хранения удаляются при каждом запуске сайта (и раз в час при новых брифах).
+  purgeOldBriefs(db);
   return db;
 }
 

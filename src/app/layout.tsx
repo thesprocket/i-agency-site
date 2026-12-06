@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { Manrope, Tenor_Sans, Unbounded } from "next/font/google";
 import "./globals.css";
 import { PHONE } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/themes";
 import ThemeSwitcher from "@/components/ThemeSwitcher";
+import ConsentBanner from "@/components/ConsentBanner";
+import ConsentAnalytics from "@/components/ConsentAnalytics";
 
 const display = Unbounded({
   variable: "--font-display-face",
@@ -63,10 +64,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {children}
         <ThemeSwitcher />
-        {/* Собственная аналитика I-agency: одна строка, ключ проекта — NEXT_PUBLIC_ANALYTICS_KEY (выдаётся в админке при сдаче сайта). */}
-        {process.env.NEXT_PUBLIC_ANALYTICS_KEY && (
-          <Script src="/t.js" data-key={process.env.NEXT_PUBLIC_ANALYTICS_KEY} strategy="afterInteractive" />
-        )}
+        <ConsentBanner />
+        <ConsentAnalytics />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSON_LD) }}

@@ -5,6 +5,7 @@
 import { QUIZ, answerText, briefSummary, type QuizAnswer } from "@/lib/quiz";
 import { SITE_URL } from "@/lib/site";
 import { db, now, tx } from "./db";
+import { purgeOldBriefs } from "./schema.mjs";
 
 export const briefCode = (id: number) => `BR-${String(id).padStart(4, "0")}`;
 
@@ -14,7 +15,13 @@ export function normalizeCode(raw: string): string | null {
   return m ? briefCode(Number(m[1])) : null;
 }
 
+let lastPurge = 0;
+
 export function saveBrief(answers: QuizAnswer[]): { id: number; code: string } {
+  if (now() - lastPurge > 3600_000) {
+    lastPurge = now();
+    purgeOldBriefs(db());
+  }
   return tx(() => {
     const d = db();
     const res = d.prepare("INSERT INTO briefs (answers, created_at) VALUES (?, ?)").run(JSON.stringify(answers), now());
