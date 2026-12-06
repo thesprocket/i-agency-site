@@ -5,6 +5,7 @@ import SectionHead from "@/components/sections/SectionHead";
 export const metadata: Metadata = {
   title: "Кейсы — I-agency",
   description: "Живые демо наших проектов: игровой проект Clutch Time и магазин DASEIN STORE с 3D-галереей.",
+  alternates: { canonical: "/work" },
 };
 
 /*
@@ -52,7 +53,7 @@ export default function Page() {
               <a href={c.href} className="case-card group">
                 <span className="case-shot">
                   {/* eslint-disable-next-line @next/next/no-img-element -- статичное превью из public, оптимизация не нужна */}
-                  <img src={c.img} alt={`${c.title} — главная страница`} width={1200} height={750} loading={i ? "lazy" : "eager"} />
+                  <img src={c.img} alt={`${c.title} — главная страница`} width={1200} height={750} loading="lazy" decoding="async" />
                 </span>
                 <span className="mt-6 flex items-start justify-between gap-4">
                   <span>

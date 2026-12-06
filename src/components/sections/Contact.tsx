@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { CONTACTS } from "@/lib/content";
 import Quiz from "@/components/sections/Quiz";
+import WebGLGuard from "@/components/three/WebGLGuard";
 
 const ContactParticles = dynamic(() => import("@/components/three/ContactParticles"), { ssr: false });
 
@@ -13,7 +14,10 @@ export default function Contact() {
       <div className="contact-orb" aria-hidden>
         <div className="contact-orb-pin">
           <div>
-            <ContactParticles />
+            {/* Без WebGL сферы просто нет: страница остаётся рабочей. */}
+            <WebGLGuard>
+              <ContactParticles />
+            </WebGLGuard>
           </div>
         </div>
       </div>

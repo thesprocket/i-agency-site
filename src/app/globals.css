@@ -243,24 +243,6 @@ body::after {
   background-size: 100% 1px;
 }
 
-.scroll-cue::after {
-  content: "";
-  display: inline-block;
-  width: 1px;
-  height: 14px;
-  margin-left: 10px;
-  vertical-align: -3px;
-  background: currentColor;
-  animation: cue 1.6s cubic-bezier(0.7, 0, 0.3, 1) infinite;
-  transform-origin: top;
-}
-@keyframes cue {
-  0% { transform: scaleY(0); }
-  50% { transform: scaleY(1); transform-origin: top; }
-  51% { transform-origin: bottom; }
-  100% { transform: scaleY(0); transform-origin: bottom; }
-}
-
 .live-dot {
   width: 6px;
   height: 6px;
@@ -275,7 +257,6 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   body::after,
   .caret,
-  .scroll-cue::after,
   .live-dot {
     animation: none;
   }
@@ -368,6 +349,10 @@ body::after {
 .service:hover::before {
   transform: scaleY(1);
 }
+/* На залитой карточке второстепенный текст светлой темы давал контраст 4,4 (норма 4,5) — берём тон темнее. */
+.service:hover p {
+  color: var(--soft);
+}
 .service-arrow {
   display: inline-block;
   color: var(--muted);
@@ -444,16 +429,24 @@ body::after {
   inset: -50%;
   pointer-events: none;
 }
-@media (max-width: 767px) {
+/* Планшеты и узкие ноутбуки (768–1179 px): рядом с колонкой текста (до 720 px) сфера не помещается
+   и ложилась на квиз. Здесь она стоит полупрозрачным фоном сверху справа, как на телефоне. */
+@media (max-width: 1179px) {
   .contact-orb {
     bottom: auto;
-    right: -30vw;
-    width: 85vw;
+    right: -12vw;
+    width: 50vw;
     opacity: 0.45;
   }
   .contact-orb-pin {
     position: static;
     height: auto;
+  }
+}
+@media (max-width: 767px) {
+  .contact-orb {
+    right: -30vw;
+    width: 85vw;
   }
 }
 
@@ -541,42 +534,6 @@ html.theme-anim *::after {
   gap: 16px;
   padding: 20px 0;
 }
-.form-card {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding: 28px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--ink-1);
-}
-@media (min-width: 768px) {
-  .form-card {
-    padding: 36px;
-  }
-}
-.choice span {
-  display: inline-block;
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 13px;
-  color: var(--soft);
-  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
-}
-.choice:hover span {
-  border-color: var(--white);
-  color: var(--white);
-}
-.choice input:checked + span {
-  background: var(--white);
-  border-color: var(--white);
-  color: var(--black);
-}
-.choice input:focus-visible + span {
-  outline: 2px solid var(--white);
-  outline-offset: 2px;
-}
 .field {
   display: flex;
   flex-direction: column;
@@ -619,12 +576,6 @@ html.theme-anim *::after {
   .step-line::after {
     transition: none;
   }
-}
-
-/* Нижняя строка первого экрана прячется, когда страница уехала вниз. */
-.bar-hidden {
-  opacity: 0 !important;
-  transition: opacity 0.5s;
 }
 
 /* Квиз «Какой сайт вам нужен» (src/components/sections/Quiz.tsx). */
@@ -751,7 +702,6 @@ html.theme-anim *::after {
 .btn-sm:hover { border-color: var(--white); }
 .btn-sm.is-on { background: var(--white); color: var(--black); border-color: var(--white); }
 .btn-sm:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-danger:hover { border-color: #c0392b; color: #c0392b; }
 .input {
   width: 100%;
   padding: 12px 16px;
@@ -768,7 +718,6 @@ html.theme-anim *::after {
 .form-error { font-size: 14px; color: #c0392b; }
 html[data-theme="dark"] .form-error,
 html[data-theme="green"] .form-error { color: #ff7a6b; }
-.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .progress { height: 6px; border-radius: 99px; background: var(--ink-3); overflow: hidden; }
 .progress > span {
   display: block;
@@ -947,3 +896,38 @@ button.list-row:hover .list-title { text-decoration: underline; text-underline-o
 .case-open { flex-shrink: 0; margin-top: 2px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; transition: background-color 0.35s, color 0.35s, border-color 0.35s; }
 .case-card:hover .case-open { background: var(--white); color: var(--black); border-color: var(--white); }
 @media (prefers-reduced-motion: reduce) { .case-shot img { transition: none; } .case-card:hover .case-shot img { transform: none; } }
+
+/* Видимый фокус с клавиатуры — один на весь сайт, в цвете текста темы. */
+:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+.input:focus-visible,
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
+}
+/* Заголовок шага квиза получает фокус программно (чтобы его прочитал экранный диктор) — рамка ему не нужна. */
+.quiz-title:focus {
+  outline: none;
+}
+
+/* Главная без WebGL: вместо объёмного знака — плоский, на том же месте справа. */
+.flat-logo {
+  position: absolute;
+  top: 50%;
+  right: 12vw;
+  height: 48vh;
+  width: auto;
+  transform: translateY(-50%);
+  color: var(--white);
+}
+@media (max-width: 767px) {
+  .flat-logo {
+    top: 22%;
+    right: 50%;
+    height: 22vh;
+    transform: translate(50%, -50%);
+  }
+}

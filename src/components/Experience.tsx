@@ -11,10 +11,22 @@ import { SLOGAN, buildSloganLoop } from "@/lib/sloganLoop";
 import Magnetic from "@/components/Magnetic";
 import LoadBadge from "@/components/LoadBadge";
 import Header from "@/components/Header";
+import LogoMark from "@/components/LogoMark";
+import WebGLGuard, { useWebGL } from "@/components/three/WebGLGuard";
 
 const Scene = dynamic(() => import("@/components/three/Scene"), { ssr: false });
 
 const SEEN_KEY = "ia-intro-seen";
+
+/**
+ * Заглушка сцены для браузеров без WebGL: таймлайну интро нужны объекты знака, камеры и блика.
+ * С ней интро сразу перематывается в конец, и открывается hero с плоским знаком.
+ */
+const FLAT_API = {
+  parts: [{ visible: true }, { visible: true }, { visible: true }],
+  camera: { position: { x: 0, y: 0, z: 7 } },
+  glint: { position: { x: 0 } },
+} as unknown as SceneApi;
 
 export default function Experience() {
   const root = useRef<HTMLDivElement>(null);
@@ -25,8 +37,14 @@ export default function Experience() {
   const capLogo = useRef<HTMLSpanElement>(null);
   const capWord = useRef<HTMLSpanElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
-  const [api, setApi] = useState<SceneApi | null>(null);
+  const [sceneApi, setApi] = useState<SceneApi | null>(null);
   const [done, setDone] = useState(false);
+  // 3D есть, только если браузер умеет WebGL и холст не упал при создании.
+  const webgl = useWebGL();
+  const [sceneFailed, setSceneFailed] = useState(false);
+  const flat = !webgl || sceneFailed;
+  const api = flat ? FLAT_API : sceneApi;
+  const onSceneFail = useCallback(() => setSceneFailed(true), []);
 
   const onReady = useCallback((a: SceneApi) => setApi(a), []);
 
@@ -78,7 +96,7 @@ export default function Experience() {
       const freezeAt = new URLSearchParams(window.location.search).get("t");
       if (freezeAt !== null && !Number.isNaN(Number(freezeAt))) {
         tl.pause(Number(freezeAt), false);
-      } else if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      } else if (flat || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         tl.progress(1);
       } else if (seen) {
         // Повторный визит (например, возврат с другой страницы): интро не повторяем,
@@ -97,14 +115,16 @@ export default function Experience() {
       ctx.revert();
       tlRef.current = null;
     };
-  }, [api]);
+  }, [api, flat]);
 
   const skip = () => tlRef.current?.progress(1);
 
   return (
     <div ref={root} className={done ? "relative" : "relative h-svh overflow-hidden"}>
       <div className="stage fixed inset-0" aria-hidden>
-        <Scene onReady={onReady} />
+        <WebGLGuard onFail={onSceneFail} fallback={<LogoMark className="flat-logo" title="" />}>
+          <Scene onReady={onReady} />
+        </WebGLGuard>
       </div>
 
       {/* Интро: знак встаёт в строку, справа печатается название. */}

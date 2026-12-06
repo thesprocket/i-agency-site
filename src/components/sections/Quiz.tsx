@@ -20,6 +20,8 @@ export default function Quiz() {
   const [copied, setCopied] = useState(false);
   const honey = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  // Первый показ квиза фокус не трогаем: иначе страница сама прокрутится к нему.
+  const moved = useRef(false);
   const total = QUIZ.length;
   const atSummary = step === total && !result;
 
@@ -27,6 +29,22 @@ export default function Quiz() {
   useEffect(() => {
     if (!panel.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.fromTo(panel.current, { autoAlpha: 0, x: 24 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: "power3.out" });
+  }, [step, result]);
+
+  // Работа с клавиатуры: при смене шага кнопка, на которой стоял фокус, исчезает, и фокус терялся
+  // (уходил на начало страницы). Переносим его на заголовок нового шага — оттуда Tab ведёт к ответам,
+  // а экранный диктор читает новый вопрос.
+  useEffect(() => {
+    if (!moved.current) {
+      moved.current = true;
+      return;
+    }
+    // Чуть позже смены шага: в первый кадр анимации панель ещё скрыта, а на скрытый элемент фокус не ставится.
+    const id = window.setTimeout(
+      () => panel.current?.querySelector<HTMLElement>(".quiz-title")?.focus({ preventScroll: true }),
+      80,
+    );
+    return () => window.clearTimeout(id);
   }, [step, result]);
 
   const pick = (qi: number, oi: number) => {
@@ -93,7 +111,7 @@ export default function Quiz() {
       <div ref={panel} className="quiz-panel">
         {q && !result && (
           <fieldset>
-            <legend className="font-display quiz-title">{q.title}</legend>
+            <legend tabIndex={-1} className="font-display quiz-title">{q.title}</legend>
             {q.hint && <p className="quiz-hint">{q.hint}</p>}
             {q.kind === "text" ? (
               <label className="field mt-6">
@@ -143,7 +161,7 @@ export default function Quiz() {
 
         {atSummary && (
           <div>
-            <h3 className="font-display quiz-title">Ваш бриф готов</h3>
+            <h3 tabIndex={-1} className="font-display quiz-title">Ваш бриф готов</h3>
             <dl className="quiz-summary">
               {QUIZ.map((qq, i) => {
                 const a = answers[i];
@@ -176,7 +194,7 @@ export default function Quiz() {
 
         {result && (
           <div>
-            <h3 className="font-display quiz-title">
+            <h3 tabIndex={-1} className="font-display quiz-title">
               {result.code ? (
                 <>
                   Бриф <span className="quiz-code">{result.code}</span> у нас

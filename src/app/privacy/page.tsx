@@ -13,6 +13,9 @@ import { EMAIL, PHONE, TELEGRAM } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Политика конфиденциальности — I-agency",
   description: "Какие данные собирает сайт I-agency, зачем и как долго хранит.",
+  alternates: { canonical: "/privacy" },
+  // Пока это черновик с пустыми реквизитами — поисковикам не показываем. Убрать после утверждения руководителем.
+  robots: { index: false, follow: true },
 };
 
 const SECTIONS: { title: string; body: React.ReactNode }[] = [

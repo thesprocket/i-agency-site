@@ -1,5 +1,8 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
+
+export const metadata: Metadata = { title: "Страница не найдена — I-agency" };
 
 export default function NotFound() {
   return (
