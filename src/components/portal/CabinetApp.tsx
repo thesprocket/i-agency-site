@@ -7,6 +7,7 @@ import ProjectBoard from "./ProjectBoard";
 import Analytics from "./Analytics";
 import HostingBlock from "./HostingBlock";
 import { TELEGRAM } from "@/lib/content";
+import { setAuthHint } from "@/lib/authHint";
 import { api, fmtDate, type ProjectView } from "@/lib/portal";
 
 /**
@@ -19,8 +20,15 @@ export default function CabinetApp() {
 
   const load = useCallback(() => {
     api<{ login: string; project: ProjectView }>("/api/cabinet/me")
-      .then((r) => setState({ login: r.login, project: r.project }))
-      .catch(() => setState(null));
+      .then((r) => {
+        setAuthHint("client", true);
+        setState({ login: r.login, project: r.project });
+      })
+      .catch((e: Error & { status?: number }) => {
+        // Сессии нет или она истекла — шапка снова показывает «Войти». Сбой сети подпись не меняет.
+        if (e.status === 401) setAuthHint("client", false);
+        setState(null);
+      });
   }, []);
   useEffect(() => {
     const t = window.setTimeout(load, 0);
@@ -51,6 +59,7 @@ export default function CabinetApp() {
   const delivered = project.status === "delivered";
   const logout = async () => {
     await api("/api/cabinet/logout", {}).catch(() => {});
+    setAuthHint("client", false);
     setState(null);
   };
 

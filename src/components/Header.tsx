@@ -4,17 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ViewTransition, useEffect, useState } from "react";
 import LogoMark from "@/components/LogoMark";
+import { useAuthLink } from "@/lib/authHint";
 import { NAV } from "@/lib/nav";
 
 /**
  * Шапка сайта. z-30, чтобы её не перекрывали hero и разделы (z-10).
  * На главной её проявляет интро (класс js-fade), на остальных страницах она видна сразу.
- * На мобильных меню открывается кнопкой «Меню» на весь экран. Справа — кнопка «Войти» в кабинет клиента.
+ * На мобильных меню открывается кнопкой «Меню» на весь экран. Справа — кнопка «Войти» в кабинет клиента;
+ * после входа на ней написано «Кабинет» (или «Панель» у команды) — см. src/lib/authHint.ts.
  */
 export default function Header({ intro = false }: { intro?: boolean }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const auth = useAuthLink(path);
 
   // После начала прокрутки у шапки появляется тёмная подложка с размытием,
   // чтобы контент под ней не просвечивал и не наезжал на меню.
@@ -65,12 +68,12 @@ export default function Header({ intro = false }: { intro?: boolean }) {
         <div className="flex items-center gap-2">
           {/* Вход в кабинет клиента (и в админку для команды — по ссылке /admin). */}
           <Link
-            href="/cabinet"
+            href={auth.href}
             onClick={() => setOpen(false)}
-            aria-current={path === "/cabinet" ? "page" : undefined}
+            aria-current={path === auth.href ? "page" : undefined}
             className="btn-ghost"
           >
-            Войти
+            {auth.label}
           </Link>
           <span className="md:hidden">
             <button
@@ -109,12 +112,12 @@ export default function Header({ intro = false }: { intro?: boolean }) {
           ))}
         </nav>
         <Link
-          href="/cabinet"
+          href={auth.href}
           onClick={() => setOpen(false)}
           className="mobile-link btn-primary mt-8 justify-center"
           style={{ transitionDelay: open ? `${80 + NAV.length * 50}ms` : "0ms" }}
         >
-          Войти в кабинет <span aria-hidden>&nbsp;→</span>
+          {auth.menuLabel} <span aria-hidden>&nbsp;→</span>
         </Link>
       </div>
     </>

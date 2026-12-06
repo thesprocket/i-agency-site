@@ -5,6 +5,7 @@ import LoginForm from "./LoginForm";
 import ProjectBoard from "./ProjectBoard";
 import Analytics from "./Analytics";
 import HostingAdmin from "./HostingAdmin";
+import { setAuthHint } from "@/lib/authHint";
 import { SITE_URL } from "@/lib/site";
 import { api, fmtDate, fmtDateTime, fmtPct, type BriefItem, type ProjectListItem, type ProjectView } from "@/lib/portal";
 
@@ -28,8 +29,14 @@ export default function AdminApp() {
 
   const check = useCallback(() => {
     api<{ login: string }>("/api/admin/me")
-      .then((r) => setMe(r.login))
-      .catch(() => setMe(null));
+      .then((r) => {
+        setAuthHint("admin", true);
+        setMe(r.login);
+      })
+      .catch((e: Error & { status?: number }) => {
+        if (e.status === 401) setAuthHint("admin", false);
+        setMe(null);
+      });
   }, []);
   useEffect(() => {
     const t = window.setTimeout(check, 0);
@@ -48,12 +55,18 @@ export default function AdminApp() {
       />
     );
 
+  // Сервер ответил 401 посреди работы: сессия истекла — и в шапке снова «Войти».
+  const authLost = () => {
+    setAuthHint("admin", false);
+    setMe(null);
+  };
   const params = new URLSearchParams(hash.replace(/^#/, ""));
   const projectId = Number(params.get("p"));
   const hosting = params.has("hosting");
 
   const logout = async () => {
     await api("/api/admin/logout", {}).catch(() => {});
+    setAuthHint("admin", false);
     setMe(null);
   };
 
@@ -81,11 +94,11 @@ export default function AdminApp() {
       </div>
 
       {hosting ? (
-        <HostingAdmin onAuthLost={() => setMe(null)} />
+        <HostingAdmin onAuthLost={authLost} />
       ) : projectId > 0 ? (
-        <ProjectScreen key={projectId} id={projectId} onCreds={setCreds} onAuthLost={() => setMe(null)} />
+        <ProjectScreen key={projectId} id={projectId} onCreds={setCreds} onAuthLost={authLost} />
       ) : (
-        <Dashboard initialQuery={params.get("brief") ?? ""} onCreds={setCreds} onAuthLost={() => setMe(null)} />
+        <Dashboard initialQuery={params.get("brief") ?? ""} onCreds={setCreds} onAuthLost={authLost} />
       )}
 
       {creds && <CredsModal creds={creds} onClose={() => setCreds(null)} />}
