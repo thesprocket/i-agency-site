@@ -295,9 +295,9 @@ function World({ reduce }: { reduce: boolean }) {
       rig.downType = e.pointerType || "mouse";
       track(e);
       if (rig.downType !== "mouse") rig.touching = true;
-      // Тап по ссылке или по открытому меню знак не трогает: меню лежит поверх знака, а переход уже начался.
+      // Нажатие на кнопку, ссылку или открытое меню знак не трогает: кнопка «Меню» на телефоне стоит рядом со знаком.
       if (rig.kind === "logo") {
-        if (!(e.target as Element).closest?.("a[href], #mobile-menu")) burstLogo();
+        if (!(e.target as Element).closest?.(`${INTERACTIVE}, #mobile-menu`)) burstLogo();
       }
       // Мышь крутит сферу сразу по нажатию. Палец — по тапу (событие click), чтобы прокрутка её не крутила.
       else if (rig.downType === "mouse") spinSphere(e);
