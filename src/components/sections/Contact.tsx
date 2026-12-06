@@ -4,7 +4,8 @@ import Quiz from "@/components/sections/Quiz";
 export default function Contact() {
   return (
     <section id="contact" className="section relative overflow-hidden">
-      {/* Сфера из частиц справа, на заднем плане; на десктопе держится в экране при прокрутке. */}
+      {/* Сфера из частиц на заднем плане. На десктопе — по центру экрана, закреплена при прокрутке и гаснет к тексту;
+          на планшете и телефоне — полупрозрачным фоном сверху справа (globals.css). */}
       <div className="contact-orb" aria-hidden>
         <div className="contact-orb-pin">
           {/* Рамка сферы. Саму сферу рисует общий 3D-холст (Stage.tsx) точно в этой рамке.

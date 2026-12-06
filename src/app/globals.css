@@ -107,6 +107,11 @@ body {
 .stage-canvas canvas {
   pointer-events: none;
 }
+/* Сфера «Контактов» на десктопе гаснет к левому краю, под текст (Stage.tsx ставит data-fade и --stage-fade). */
+.stage-canvas[data-fade] {
+  -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--stage-fade, 1)) 30vw, #000 62vw);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / var(--stage-fade, 1)) 30vw, #000 62vw);
+}
 /* На паузе (на странице нет 3D и пыль погасла) холст скрыт: слой не лежит под текстом. */
 .stage-canvas[data-running="false"] {
   visibility: hidden;
@@ -481,6 +486,32 @@ body::after {
   position: relative;
   width: 100%;
   aspect-ratio: 1;
+}
+/* Десктоп (от 1180 px): сфера — крупный фон по центру экрана. Она закреплена на экране, текст и квиз
+   проезжают поверх; справа яркая, к тексту плавно гаснет (--orb-fade). Диаметр сферы — 77% рамки,
+   то есть 80% высоты экрана, но не шире половины экрана. Карточка квиза непрозрачная: точки сквозь неё
+   не просвечивают. */
+@media (min-width: 1180px) {
+  .contact-orb {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    --orb-alpha: 0.75;
+    --orb-fade: 0.08;
+  }
+  .contact-orb-pin {
+    position: static;
+    height: 100svh;
+    justify-content: center;
+  }
+  .contact-orb-pin > div {
+    flex: none;
+    width: min(104svh, 65vw);
+  }
+  #contact .quiz {
+    background: var(--black);
+    backdrop-filter: none;
+  }
 }
 /* Планшеты и узкие ноутбуки (768–1179 px): рядом с колонкой текста (до 720 px) сфера не помещается
    и ложилась на квиз. Здесь она стоит полупрозрачным фоном сверху справа, как на телефоне. */

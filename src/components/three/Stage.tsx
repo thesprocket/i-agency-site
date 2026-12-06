@@ -73,6 +73,12 @@ const rig = {
   fh: 0,
   alpha: 1,
   alphaStale: true,
+  /** Затухание сферы к левому краю (--orb-fade из CSS: 1 — нет, 0 — гаснет полностью) и то, что стоит на холсте. */
+  fade: 1,
+  fadeNow: 1,
+  /** Закреплённая сфера гаснет, когда в экран въезжает подвал: 1 — видна, 0 — погасла. */
+  foot: 1,
+  footEl: null as HTMLElement | null,
   /** Где указатель был в последний раз (CSS-пиксели); NaN — ещё не двигался. */
   cx: NaN,
   cy: NaN,
@@ -484,8 +490,18 @@ function World({ reduce }: { reduce: boolean }) {
       if (rig.alphaStale) {
         const a = parseFloat(getComputedStyle(anchor.el).getPropertyValue("--orb-alpha"));
         rig.alpha = Number.isFinite(a) ? a : 1;
+        const f = parseFloat(getComputedStyle(anchor.el).getPropertyValue("--orb-fade"));
+        rig.fade = Number.isFinite(f) ? f : 1;
         rig.alphaStale = false;
       }
+      // Закреплённая сфера (десктоп) не ложится на подвал: пока он поднимается от низа экрана к середине, она гаснет.
+      if (rig.fade < 1) {
+        if (!rig.footEl?.isConnected || !rig.footEl.offsetParent) {
+          rig.footEl = Array.from(document.querySelectorAll<HTMLElement>("footer")).find((el) => el.offsetParent) ?? null;
+        }
+        const vh = window.innerHeight;
+        rig.foot = rig.footEl ? smoothstep(rig.footEl.getBoundingClientRect().top, vh * 0.5, vh) : 1;
+      } else rig.foot = 1;
 
       if (!reduce) {
         const k = 1 - Math.exp(-3 * dt);
@@ -557,7 +573,7 @@ function World({ reduce }: { reduce: boolean }) {
     /* ---------- 4. Облако точек: сфера, превращение, пыль ---------- */
     const dust = Math.max(smoothstep(m, 0, 0.18), smoothstep(d, 0, 0.12));
     const fade = 1 - smoothstep(d, 0.45, 0.95);
-    const alpha = dust * fade * POINT_ALPHA * lerp(1, rig.alpha, m);
+    const alpha = dust * fade * POINT_ALPHA * lerp(1, rig.alpha * rig.foot, m);
     const pts = points.current;
     if (pts && c && pointsMat.current) {
       pts.visible = alpha > 0.003;
@@ -639,6 +655,20 @@ function World({ reduce }: { reduce: boolean }) {
       rig.wrap ??= state.gl.domElement.closest<HTMLElement>(".stage-canvas");
       if (rig.wrap) rig.wrap.style.clipPath = clip;
       rig.clip = clip;
+    }
+
+    // Затухание к тексту: чем ближе облако к сфере, тем сильнее точки гаснут к левому краю (маска в globals.css).
+    // У знака на главной (m = 0) маски нет вовсе.
+    const maskFade = Math.round((1 + (rig.fade - 1) * m) * 50) / 50;
+    if (maskFade !== rig.fadeNow) {
+      rig.wrap ??= state.gl.domElement.closest<HTMLElement>(".stage-canvas");
+      if (rig.wrap) {
+        if (maskFade < 1) {
+          rig.wrap.style.setProperty("--stage-fade", String(maskFade));
+          rig.wrap.dataset.fade = "";
+        } else delete rig.wrap.dataset.fade;
+      }
+      rig.fadeNow = maskFade;
     }
 
     /* ---------- 6. Пауза, когда на экране пусто ---------- */
