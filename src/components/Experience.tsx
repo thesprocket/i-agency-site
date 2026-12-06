@@ -8,7 +8,6 @@ import { buildIntroTimeline } from "@/lib/introTimeline";
 import { layoutCaption } from "@/lib/introCaption";
 import { SLOGAN, buildSloganLoop } from "@/lib/sloganLoop";
 import Magnetic from "@/components/Magnetic";
-import LoadBadge from "@/components/LoadBadge";
 import Header from "@/components/Header";
 import LogoMark from "@/components/LogoMark";
 import { useWebGL } from "@/components/three/WebGLGuard";
@@ -160,9 +159,12 @@ export default function Experience() {
       <Header intro />
 
       <main className="relative z-10">
-        <section className="flex min-h-svh flex-col justify-end px-6 pb-32 md:justify-center md:px-10 md:pb-0">
+        <section className="flex min-h-svh flex-col justify-end px-6 pb-24 md:justify-center md:px-10 md:pb-0">
           <p className="js-fade font-mono mb-6 text-[12px] uppercase tracking-[0.14em] text-[var(--label)] md:mb-8">
-            Веб-студия · дизайн · 3D · разработка
+            {/* На телефоне строка не помещается: «Digital-студия» стоит отдельной строкой, без повисшей точки. */}
+            Digital-студия<span className="max-sm:hidden"> · </span>
+            <br className="sm:hidden" />
+            дизайн · 3D · разработка
           </p>
           <h1 className="font-display text-[clamp(32px,5.4vw,104px)] font-medium leading-[1] tracking-[-0.035em]">
             {SLOGAN.map((line, li) => (
@@ -196,11 +198,6 @@ export default function Experience() {
           </div>
         </section>
 
-        <div
-          className="js-fade font-mono pointer-events-none fixed inset-x-0 bottom-0 z-10 flex items-end justify-between px-6 pb-6 text-[12px] uppercase tracking-[0.12em] text-[var(--label)] md:px-10">
-          <span className="hidden sm:inline">Дизайн · 3D · Разработка</span>
-          {done && <LoadBadge />}
-        </div>
       </main>
     </div>
   );

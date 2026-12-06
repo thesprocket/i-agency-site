@@ -3,7 +3,7 @@ import PortalShell from "@/components/portal/PortalShell";
 import AdminApp from "@/components/portal/AdminApp";
 
 export const metadata: Metadata = {
-  title: "Админка — I-agency",
+  title: "Панель администратора — I-agency",
   robots: { index: false, follow: false },
 };
 

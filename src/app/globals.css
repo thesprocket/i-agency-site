@@ -306,21 +306,9 @@ body::after {
   background-size: 100% 1px;
 }
 
-.live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--white);
-  animation: pulse 2s ease-in-out infinite;
-}
-@keyframes pulse {
-  50% { opacity: 0.25; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   body::after,
-  .caret,
-  .live-dot {
+  .caret {
     animation: none;
   }
 }

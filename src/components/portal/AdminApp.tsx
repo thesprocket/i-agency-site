@@ -40,7 +40,7 @@ export default function AdminApp() {
     return (
       <LoginForm
         endpoint="/api/admin/login"
-        eyebrow="I-agency / Админка"
+        eyebrow="I-agency / Панель администратора"
         title="Вход для команды"
         hint="Только для аккаунтов студии. После 5 неверных попыток вход для логина блокируется на 15 минут."
         onDone={check}
@@ -59,7 +59,7 @@ export default function AdminApp() {
     <>
       <div className="mb-10 flex flex-wrap items-center justify-between gap-3">
         <p className="eyebrow">
-          Админка / {me}
+          Панель администратора / {me}
         </p>
         <div className="flex gap-2">
           {projectId > 0 && (
@@ -194,7 +194,7 @@ function Dashboard({ initialQuery, onCreds, onAuthLost }: { initialQuery: string
 type LogItem = { id: number; admin: string; action: string; projectId: number | null; projectTitle: string | null; detail: string; at: number };
 
 const ACTION_NAMES: Record<string, string> = {
-  login: "Вход в админку",
+  login: "Вход в панель администратора",
   logout: "Выход",
   take: "Взял бриф в работу",
   resetPassword: "Выдал новый пароль клиенту",

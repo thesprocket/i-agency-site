@@ -30,7 +30,7 @@ const label = Tenor_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "I-agency — веб-студия: дизайн, 3D, разработка",
+  title: "I-agency — digital-студия: дизайн, 3D, разработка",
   description:
     "I-agency делает иммерсивные сайты с 3D и продуманными деталями: дизайн, анимация и код в одной команде.",
   openGraph: {
@@ -48,7 +48,7 @@ const ORG_JSON_LD = {
   url: SITE_URL,
   logo: `${SITE_URL}/brand/i-agency-mark-black.svg`,
   telephone: PHONE.href.replace("tel:", ""),
-  description: "Веб-студия: дизайн, 3D и разработка сайтов.",
+  description: "Digital-студия: дизайн, 3D и разработка сайтов.",
 };
 
 export const viewport: Viewport = {
