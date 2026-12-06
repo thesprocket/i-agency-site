@@ -5,12 +5,14 @@ import { useCallback, useEffect, useState } from "react";
 import LoginForm from "./LoginForm";
 import ProjectBoard from "./ProjectBoard";
 import Analytics from "./Analytics";
+import HostingBlock from "./HostingBlock";
 import { TELEGRAM } from "@/lib/content";
 import { api, fmtDate, type ProjectView } from "@/lib/portal";
 
 /**
  * Кабинет клиента. Всё только для чтения, данные отдаёт сервер после проверки сессии.
  * Пока сайт в работе — этапы, прогресс и требования; после сдачи — аналитика сайта.
+ * Блок «Хостинг» (оплата и подключение в Timeweb) виден всегда.
  */
 export default function CabinetApp() {
   const [state, setState] = useState<{ login: string; project: ProjectView } | null | undefined>(undefined);
@@ -71,10 +73,11 @@ export default function CabinetApp() {
       {delivered ? (
         <>
           <p className="muted mt-4 max-w-[60ch] text-[15px] leading-relaxed">
-            Сайт сдан {project.deliveredAt ? fmtDate(project.deliveredAt) : ""}
+            Сайт сдан {project.deliveredAt ? fmtDate(project.deliveredAt).replace(/\s*г\.$/, "") : ""}
             {project.siteUrl ? ` · ${project.siteUrl}` : ""}. Здесь — статистика посещений вашего сайта.
           </p>
-          <div className="mt-10">
+          <HostingBlock />
+          <div className="mt-12">
             <Analytics endpoint="/api/cabinet/analytics" />
           </div>
         </>
@@ -90,6 +93,7 @@ export default function CabinetApp() {
           <div className="mt-10">
             <ProjectBoard project={project} />
           </div>
+          <HostingBlock />
         </>
       )}
     </>

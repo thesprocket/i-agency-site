@@ -146,6 +146,41 @@ export const MIGRATIONS = [
   );
   CREATE INDEX admin_log_at ON admin_log(at);
   `,
+  // 4 — хостинг сайтов клиентов (у каждого клиента свой аккаунт Timeweb; пароли от него не храним).
+  // paid_until — дата 'ГГГГ-ММ-ДД' по Москве. pending_login — логин, который прислал клиент и ещё не подтвердил менеджер.
+  `
+  CREATE TABLE hosting_sites (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id),
+    domain TEXT NOT NULL DEFAULT '',
+    timeweb_login TEXT NOT NULL DEFAULT '',
+    pending_login TEXT NOT NULL DEFAULT '',
+    tariff TEXT NOT NULL DEFAULT '',
+    paid_until TEXT,
+    notes TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX hosting_sites_project ON hosting_sites(project_id);
+  CREATE TABLE hosting_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    site_id INTEGER NOT NULL REFERENCES hosting_sites(id),
+    project_id INTEGER NOT NULL REFERENCES projects(id),
+    kind TEXT NOT NULL,
+    login TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    handled_at INTEGER,
+    handled_by TEXT
+  );
+  CREATE INDEX hosting_requests_open ON hosting_requests(handled_at, id);
+  CREATE TABLE hosting_reminders (
+    site_id INTEGER NOT NULL REFERENCES hosting_sites(id),
+    paid_until TEXT NOT NULL,
+    days INTEGER NOT NULL,
+    sent_at INTEGER NOT NULL,
+    PRIMARY KEY (site_id, paid_until, days)
+  );
+  `,
 ];
 
 /** Применить недостающие миграции. db — DatabaseSync из node:sqlite. */

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import LoginForm from "./LoginForm";
 import ProjectBoard from "./ProjectBoard";
 import Analytics from "./Analytics";
+import HostingAdmin from "./HostingAdmin";
 import { SITE_URL } from "@/lib/site";
 import { api, fmtDate, fmtDateTime, fmtPct, type BriefItem, type ProjectListItem, type ProjectView } from "@/lib/portal";
 
@@ -49,6 +50,7 @@ export default function AdminApp() {
 
   const params = new URLSearchParams(hash.replace(/^#/, ""));
   const projectId = Number(params.get("p"));
+  const hosting = params.has("hosting");
 
   const logout = async () => {
     await api("/api/admin/logout", {}).catch(() => {});
@@ -62,9 +64,14 @@ export default function AdminApp() {
           Панель администратора / {me}
         </p>
         <div className="flex gap-2">
-          {projectId > 0 && (
+          {(projectId > 0 || hosting) && (
             <button type="button" className="btn-sm" onClick={() => go("")}>
               ← Все брифы и проекты
+            </button>
+          )}
+          {!hosting && (
+            <button type="button" className="btn-sm" onClick={() => go("hosting")}>
+              Хостинг клиентов
             </button>
           )}
           <button type="button" className="btn-sm" onClick={logout}>
@@ -73,7 +80,9 @@ export default function AdminApp() {
         </div>
       </div>
 
-      {projectId > 0 ? (
+      {hosting ? (
+        <HostingAdmin onAuthLost={() => setMe(null)} />
+      ) : projectId > 0 ? (
         <ProjectScreen key={projectId} id={projectId} onCreds={setCreds} onAuthLost={() => setMe(null)} />
       ) : (
         <Dashboard initialQuery={params.get("brief") ?? ""} onCreds={setCreds} onAuthLost={() => setMe(null)} />
@@ -212,6 +221,12 @@ const ACTION_NAMES: Record<string, string> = {
   deliver: "Отметил сайт сданным",
   setSiteUrl: "Изменил адрес сайта",
   reopen: "Вернул проект в работу",
+  hostingCreate: "Хостинг: добавил сайт",
+  hostingUpdate: "Хостинг: изменил данные сайта",
+  hostingDelete: "Хостинг: удалил сайт",
+  hostingConfirm: "Хостинг: подтвердил логин клиента",
+  hostingReject: "Хостинг: отклонил логин клиента",
+  hostingHandle: "Хостинг: отметил обработанным",
 };
 
 /** Журнал действий админов: последние 50 записей. */

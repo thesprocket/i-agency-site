@@ -823,6 +823,23 @@ html[data-theme="green"] .form-error { color: #ff7a6b; }
   white-space: nowrap;
 }
 .badge.is-strong { background: var(--white); color: var(--black); border-color: var(--white); }
+/* Статусы хостинга — единственное место с цветом: это сигнал, а не оформление (сайт остаётся монохромным). */
+:root { --st-ok: #17753f; --st-warn: #8a5a00; --st-bad: #b3261e; }
+html[data-theme="dark"],
+html[data-theme="green"] { --st-ok: #5fd08a; --st-warn: #f0c04a; --st-bad: #ff7a6b; }
+.badge.is-ok, .badge.is-warn, .badge.is-bad { color: var(--st); border-color: color-mix(in srgb, var(--st) 45%, transparent); }
+.badge.is-ok::before, .badge.is-warn::before, .badge.is-bad::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--st); }
+.badge.is-ok { --st: var(--st-ok); }
+.badge.is-warn { --st: var(--st-warn); }
+.badge.is-bad { --st: var(--st-bad); }
+.hosting-facts { display: grid; gap: 14px 32px; }
+@media (min-width: 768px) {
+  .hosting-facts { grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; }
+}
+.hosting-facts dt { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.hosting-facts dd { font-size: 15px; line-height: 1.4; }
+select.input { appearance: none; -webkit-appearance: none; }
+textarea.input { resize: vertical; }
 
 /* Этапы проекта */
 .pstage {

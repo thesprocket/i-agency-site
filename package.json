@@ -11,7 +11,9 @@
     "brand": "tsx scripts/build-brand.ts",
     "verify:slogan": "tsx scripts/verify-slogan.ts",
     "admin": "node scripts/admin.mjs",
-    "db:backup": "node scripts/db-backup.mjs"
+    "db:backup": "node scripts/db-backup.mjs",
+    "hosting:remind": "node --no-warnings --env-file-if-exists=.env.local scripts/hosting-remind.mjs",
+    "test": "tsx --test tests/*.test.mts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
