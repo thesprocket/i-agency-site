@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from "react";
 import LoginForm from "./LoginForm";
 import ProjectBoard from "./ProjectBoard";
 import Analytics from "./Analytics";
-import HostingBlock from "./HostingBlock";
 import { TELEGRAM } from "@/lib/content";
 import { setAuthHint } from "@/lib/authHint";
 import { api, fmtDate, type ProjectView } from "@/lib/portal";
@@ -13,7 +12,7 @@ import { api, fmtDate, type ProjectView } from "@/lib/portal";
 /**
  * Кабинет клиента. Всё только для чтения, данные отдаёт сервер после проверки сессии.
  * Пока сайт в работе — этапы, прогресс и требования; после сдачи — аналитика сайта.
- * Блок «Хостинг» (данные хостинга и кнопка «Перейти на хостинг») виден всегда.
+ * Блока «Хостинг» в кабинете нет (убран по решению руководителя 7 декабря 2026): учёт хостинга — только в панели администратора.
  */
 export default function CabinetApp() {
   const [state, setState] = useState<{ login: string; project: ProjectView } | null | undefined>(undefined);
@@ -85,8 +84,7 @@ export default function CabinetApp() {
             Сайт сдан {project.deliveredAt ? fmtDate(project.deliveredAt).replace(/\s*г\.$/, "") : ""}
             {project.siteUrl ? ` · ${project.siteUrl}` : ""}. Здесь — статистика посещений вашего сайта.
           </p>
-          <HostingBlock />
-          <div className="mt-12">
+          <div className="mt-10">
             <Analytics endpoint="/api/cabinet/analytics" />
           </div>
         </>
@@ -102,7 +100,6 @@ export default function CabinetApp() {
           <div className="mt-10">
             <ProjectBoard project={project} />
           </div>
-          <HostingBlock />
         </>
       )}
     </>
