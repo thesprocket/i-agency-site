@@ -75,7 +75,7 @@ SQLite через встроенный `node:sqlite` (Node.js 22.5+, внешн�
 ## Аналитика (шаблон для сайтов клиентов)
 Трекер `public/t.js` (~2 КБ после сжатия, без cookie и сторонних сервисов). Подключение одной строкой:
 ```html
-<script defer src="https://i-agency.ru/t.js" data-key="КЛЮЧ_ПРОЕКТА"></script>
+<script defer src="https://i-agency-web.ru/t.js" data-key="КЛЮЧ_ПРОЕКТА"></script>
 ```
 Сайт на Next.js:
 ```
@@ -84,7 +84,7 @@ NEXT_PUBLIC_ANALYTICS_KEY=КЛЮЧ_ПРОЕКТА
 ```
 ```tsx
 import Script from "next/script";
-<Script src="https://i-agency.ru/t.js" data-key={process.env.NEXT_PUBLIC_ANALYTICS_KEY} strategy="afterInteractive" />
+<Script src="https://i-agency-web.ru/t.js" data-key={process.env.NEXT_PUBLIC_ANALYTICS_KEY} strategy="afterInteractive" />
 ```
 Ключ создаётся в админке при «Сайт сдан» и показывается там же вместе с готовым кодом.
 Наш собственный сайт тоже подключает трекер, если задан `NEXT_PUBLIC_ANALYTICS_KEY` (`src/app/layout.tsx`).
