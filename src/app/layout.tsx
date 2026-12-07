@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "I-agency — digital-студия: дизайн, 3D, разработка",
   description:
-    "I-agency делает иммерсивные сайты с 3D и продуманными деталями: дизайн, анимация и код в одной команде.",
+    "I-agency делает иммерсивные сайты с 3D, Telegram-боты и ИИ-ассистентов, подключает магазины к маркетплейсам и сопровождает проекты после запуска.",
   openGraph: {
     type: "website",
     locale: "ru_RU",

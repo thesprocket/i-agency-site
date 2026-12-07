@@ -4,12 +4,12 @@ import gsap from "gsap";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { EMAIL, TELEGRAM } from "@/lib/content";
-import { QUIZ, REFS_MAX, briefText, type QuizAnswer } from "@/lib/quiz";
+import { QUIZ, REFS_MAX, briefText, optionOrder, type QuizAnswer } from "@/lib/quiz";
 
 type Result = { code: string | null };
 
 /**
- * Квиз «Какой сайт вам нужен». Персональные данные не собираются:
+ * Квиз «Что вам нужно?» (раньше «Какой сайт вам нужен»). Персональные данные не собираются:
  * ответы обезличены, в конце клиент получает номер брифа и сам пишет нам удобным способом.
  */
 export default function Quiz() {
@@ -132,7 +132,8 @@ export default function Quiz() {
               </label>
             ) : (
               <div className="quiz-options" role={q.kind === "single" ? "radiogroup" : "group"}>
-                {q.options!.map((o, oi) => {
+                {optionOrder(q).map((oi) => {
+                  const o = q.options![oi];
                   const on = (cur as number[]).includes(oi);
                   return (
                     <button

@@ -659,7 +659,7 @@ html.theme-anim *::after {
   }
 }
 
-/* Квиз «Какой сайт вам нужен» (src/components/sections/Quiz.tsx). */
+/* Квиз «Что вам нужно?» (src/components/sections/Quiz.tsx). */
 .quiz {
   width: 100%;
   /* Переход по ссылке /contact#quiz: квиз не прячется под фиксированной шапкой. */
