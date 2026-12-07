@@ -29,6 +29,8 @@
 ```
 git archive --format=tar HEAD | ssh root@62.217.182.48 "tar -x -C /srv/i-agency && chown -R iagency:iagency /srv/i-agency && cd /srv/i-agency && sudo -u iagency -H npm ci --no-audit --no-fund && sudo -u iagency -H npm run build && systemctl restart i-agency"
 ```
+
+Команда только добавляет и заменяет файлы: то, что удалено из репозитория, на сервере остаётся. Если из `public/` убраны файлы (например, пересобраны демо кейсов), перед распаковкой удалите старую папку — добавьте в начало команды на сервере `rm -rf /srv/i-agency/public/cases && `.
 Архив не содержит `data/` и `.env.local`, поэтому база и настройки на сервере не затрагиваются. Миграции базы применяются
 сами при запуске. Пока идёт сборка (1–2 минуты), сайт работает на старой версии; перезапуск занимает пару секунд.
 
