@@ -54,7 +54,16 @@ def fix(text):
 
 
 # --- страница ---
+# Гостю настоящий сайт первой показывает вкладку «О нас», вошедшему — главную. В демо начинаем с главной
+# (просьба руководителя, 7 декабря 2026): страница рендерится как для вошедшего, на шаблон это больше не влияет.
+real_get_user = site.get_user
+site.get_user = lambda _sid: {"steam_id": "demo"}
+with client.session_transaction() as s:
+    s["steam_id"] = "demo"
 r = client.get("/")
+site.get_user = real_get_user
+with client.session_transaction() as s:
+    s.clear()
 assert r.status_code == 200
 html = fix(r.get_data(as_text=True))
 html = re.sub(r'(<meta name="csrf-token" content=")[^"]*"', r'\1demo"', html)

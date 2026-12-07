@@ -25,7 +25,7 @@
   </script>
   <link rel="stylesheet" href="/cases/clutch-time/static/css/style.css">
 </head>
-<body data-demo="1" data-default-page="about">
+<body data-demo="1" data-default-page="home">
   <!-- Иконки: Lucide (ISC, lucide.dev), логотипы Telegram/Discord: Simple Icons (CC0) -->
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
     <defs>
@@ -91,15 +91,6 @@
 
       <button
         class="nav-item active"
-        data-page="about"
-        aria-label="О нас">
-        <svg class="icon"><use href="#icon-info"/></svg>
-        <span class="nav-label">О нас</span>
-        <span class="tooltip glass">О нас</span>
-      </button>
-
-      <button
-        class="nav-item"
         data-page="home"
         aria-label="Главная">
         <svg class="icon"><use href="#icon-home"/></svg>
@@ -196,6 +187,15 @@
         <span class="nav-label">Статистика</span>
         <span class="tooltip glass">Статистика</span>
       </button>
+
+      <button
+        class="nav-item"
+        data-page="about"
+        aria-label="О нас">
+        <svg class="icon"><use href="#icon-info"/></svg>
+        <span class="nav-label">О нас</span>
+        <span class="tooltip glass">О нас</span>
+      </button>
       
     </aside>
 
@@ -291,7 +291,7 @@
 
       <div class="content">
         <!-- Главная -->
-        <section class="page" id="page-home" data-page="home">
+        <section class="page active" id="page-home" data-page="home">
           <div class="data-section modes-row">
             <div class="modes-col">
               <div class="section-label">Режимы</div>
@@ -412,7 +412,7 @@
         </section>
 
         <!-- О нас -->
-        <section class="page active" id="page-about" data-page="about">
+        <section class="page" id="page-about" data-page="about">
           <div class="landing">
             <div class="land-hero glass">
               <div class="land-hero-glow" aria-hidden="true"></div>
