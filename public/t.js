@@ -1,8 +1,8 @@
 /*!
  * I-agency Analytics — лёгкий трекер для сайтов заказчиков (~2 КБ после сжатия).
  * Подключение одной строкой (ключ проекта выдаётся в админке при сдаче сайта):
- *   <script defer src="https://i-agency.ru/t.js" data-key="ia_..."></script>
- * В Next.js: <Script src="https://i-agency.ru/t.js" data-key={process.env.NEXT_PUBLIC_ANALYTICS_KEY} />
+ *   <script defer src="https://i-agency-web.ru/t.js" data-key="ia_..."></script>
+ * В Next.js: <Script src="https://i-agency-web.ru/t.js" data-key={process.env.NEXT_PUBLIC_ANALYTICS_KEY} />
  *
  * Что собирает: просмотры страниц (в том числе переходы без перезагрузки), время на странице,
  * источник перехода и UTM-метки, размер экрана, язык и часовой пояс браузера, цели:
