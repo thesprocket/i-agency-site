@@ -7640,35 +7640,39 @@ select.rep-input { appearance: auto; }
    Доработка: обложки разделов, баннеры, исправления сеток
    ===================================================================== */
 
-/* --- Обложка в шапке внутренних страниц (Серверы, Баны, Рейтинг…) --- */
+/* --- Обложка в шапке внутренних страниц (Серверы, Баны, Рейтинг…) ---
+   Картинка — чёткая вырезка персонажа с прозрачным левым краем (WebP с альфой),
+   поэтому она без швов уходит в фон шапки. Никакого размытия. */
 .page-panel-header.page-cover {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 172px;
+  min-height: 188px;
   margin: -12px -12px 24px;
-  padding: 28px 32px;
+  padding: 30px 34px;
   border-radius: var(--radius);
   align-items: flex-end;
   gap: 16px;
   background:
-    linear-gradient(90deg, rgba(14, 10, 22, 0.96) 0%, rgba(14, 10, 22, 0.82) 38%, rgba(14, 10, 22, 0.15) 75%, rgba(14, 10, 22, 0) 100%),
-    var(--cover, none) right 25% / cover no-repeat,
-    linear-gradient(135deg, #2a1442, #15111d);
-  border: 1px solid rgba(168, 85, 247, 0.18);
+    var(--cover, none) right center / auto 100% no-repeat,
+    radial-gradient(55% 140% at 0% 100%, rgba(168, 85, 247, 0.22), transparent 65%),
+    radial-gradient(45% 120% at 100% 50%, rgba(124, 58, 237, 0.22), transparent 70%),
+    linear-gradient(100deg, #1d1430 0%, #17111f 50%, #1a1228 100%);
+  border: 0;
+  box-shadow: none;
 }
-.page-cover::after {
-  /* мягкое фиолетовое свечение снизу — в стиле остального сайта */
+/* мягкие края шапки: без обводки, низ плавно уходит в фон страницы */
+.page-panel-header.page-cover::after {
   content: "";
   position: absolute;
-  inset: auto 0 0 0;
-  height: 60%;
-  z-index: -1;
-  background: radial-gradient(60% 100% at 15% 100%, rgba(168, 85, 247, 0.28), transparent 70%);
+  inset: 0;
   pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(14, 10, 22, 0) 70%, rgba(14, 10, 22, 0.35) 100%);
 }
-.page-cover-text { display: grid; gap: 6px; min-width: 0; }
-.page-cover .page-title { font-size: 32px; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55); }
+.page-cover-text, .page-cover > * { position: relative; z-index: 1; }
+.page-cover-text { display: grid; gap: 8px; min-width: 0; }
+.page-cover .page-title { font-size: 34px; letter-spacing: -0.01em; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5); }
 .page-cover-sub {
   margin: 0;
   max-width: 520px;
@@ -7682,26 +7686,27 @@ select.rep-input { appearance: auto; }
   position: relative;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(14, 10, 22, 0.6);
+  background: rgba(14, 10, 22, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   white-space: nowrap;
 }
 @media (max-width: 700px) {
   .page-panel-header.page-cover {
-    min-height: 128px;
+    min-height: 132px;
     margin: -4px -4px 18px;
     padding: 18px;
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-end;
     background:
-      linear-gradient(90deg, rgba(14, 10, 22, 0.95) 0%, rgba(14, 10, 22, 0.7) 55%, rgba(14, 10, 22, 0.2) 100%),
-      var(--cover, none) right center / cover no-repeat,
-      linear-gradient(135deg, #2a1442, #15111d);
+      linear-gradient(90deg, rgba(18, 13, 27, 0.98) 0%, rgba(18, 13, 27, 0.92) 40%, rgba(18, 13, 27, 0.4) 68%, rgba(18, 13, 27, 0) 90%),
+      var(--cover, none) right -44px center / auto 100% no-repeat,
+      linear-gradient(120deg, #201436 0%, #17111f 55%, #120d1b 100%);
   }
   .page-cover .page-title { font-size: 24px; }
-  .page-cover-sub { font-size: 13px; max-width: 78%; }
+  .page-cover-sub { font-size: 13px; max-width: 66%; }
   .page-cover .bp-back,
   .page-cover .rules-updated { font-size: 12px; }
 }
@@ -7722,15 +7727,17 @@ select.rep-input { appearance: auto; }
 }
 .mode-card-image { background-color: var(--surface-2); }
 
-/* --- Баннер Battle Pass с картинкой --- */
+/* --- Баннер Battle Pass с картинкой: чёткий персонаж справа, без размытия --- */
 .bp-banner[style*="background-image"] {
-  background-size: cover;
-  background-position: right center;
+  background-color: #170f27;
+  background-size: auto 138%;
+  background-position: right 22%;
+  background-repeat: no-repeat;
 }
 .bp-banner[style*="background-image"]::after {
   background:
-    linear-gradient(90deg, rgba(14, 10, 22, 0.92) 0%, rgba(14, 10, 22, 0.55) 45%, rgba(14, 10, 22, 0) 80%),
-    radial-gradient(60% 90% at 0% 100%, rgba(168, 85, 247, 0.35), transparent 70%);
+    radial-gradient(70% 130% at 0% 100%, rgba(168, 85, 247, 0.42), transparent 62%),
+    radial-gradient(40% 80% at 30% 0%, rgba(250, 204, 21, 0.10), transparent 70%);
 }
 .bp-banner-title { overflow-wrap: anywhere; }
 @media (max-width: 800px) {
@@ -7823,3 +7830,56 @@ select.rep-input { appearance: auto; }
   }
   .hero-banner { min-height: 0; aspect-ratio: 1280 / 371; padding: 0; }
 }
+
+/* Battle Pass на телефоне: персонаж не залезает под заголовок */
+@media (max-width: 800px) {
+  .bp-banner[style*="background-image"] {
+    background-size: auto 118%;
+    background-position: right -46px top 20%;
+  }
+}
+
+/* --- Плашка демо-режима в шапке (пустые разделы заполнены примерами) --- */
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px dashed rgba(250, 204, 21, 0.55);
+  background: rgba(250, 204, 21, 0.08);
+  color: #fcd34d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: help;
+}
+@media (max-width: 560px) {
+  .demo-badge { padding: 4px 8px; font-size: 10px; }
+  .demo-badge-full { display: none; }
+}
+
+/* --- Главная: баннер и «Топ донатеров» одной высоты.
+   Высоту ряда задаёт баннер, длинный список донатеров прокручивается внутри своей карточки
+   (раньше длинный список растягивал баннер по высоте и картинка обрезалась). --- */
+@media (min-width: 901px) {
+  .banner-row .hero-banner { min-height: 0; height: clamp(260px, 22vw, 340px); }
+  .banner-row .donors-widget { height: 0; min-height: 100%; }
+  .banner-row .donor-list {
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(168, 85, 247, 0.4) transparent;
+  }
+}
+@media (max-width: 900px) {
+  .banner-row .donor-list { max-height: 330px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+}
+.donor-item { flex: 0 0 auto; }
+.donor-info { display: grid; min-width: 0; }
+.donor-name,
+.donor-best { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 600px) { .donor-best { white-space: normal; } }
+.donor-avatar img, .ext-item-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }

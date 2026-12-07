@@ -1020,7 +1020,7 @@
   document.getElementById("serversTableBody")?.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-copy-ip]");
     if (!btn) return;
-    const text = btn.dataset.copyIp; // «connect 45.11.16.73:25046» — сразу вставить в консоль CS2
+    const text = btn.dataset.copyIp; // «connect demo.clutch-time:27015» — сразу вставить в консоль CS2
     try {
       await navigator.clipboard.writeText(text);
     } catch {

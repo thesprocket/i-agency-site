@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+  <meta name="robots" content="noindex, nofollow">
   <meta name="apay-tag" content="TAR2J7LZPCLHA6DTAM6NP6OLCMFCKUNG">
   <meta charset="UTF-8">
   <meta name="csrf-token" content="demo">
@@ -11,10 +12,20 @@
   <link rel="manifest" href="/cases/clutch-time/static/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="/cases/clutch-time/static/icons/icon-192.png">
   <title>Clutch Time</title>
-  <script src="/cases/clutch-time/static/js/inline-1.js"></script>
+  <script>
+    /* Облегчённый режим только для Android: там размытие и анимации сильно тормозят.
+       Для проверки можно открыть сайт с ?lite=1 (включить) или ?lite=0 (выключить). */
+    (function () {
+      var q = location.search.match(/[?&]lite=([01])/);
+      var ua = navigator.userAgent || "";
+      var platform = (navigator.userAgentData && navigator.userAgentData.platform) || "";
+      var android = /Android/i.test(ua) || /Android/i.test(platform);
+      if (q ? q[1] === "1" : android) document.documentElement.classList.add("lite");
+    })();
+  </script>
   <link rel="stylesheet" href="/cases/clutch-time/static/css/style.css">
 </head>
-<body data-demo="1" data-default-page="home">
+<body data-demo="1" data-default-page="about">
   <!-- Иконки: Lucide (ISC, lucide.dev), логотипы Telegram/Discord: Simple Icons (CC0) -->
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
     <defs>
@@ -77,21 +88,24 @@
     </button>
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
     <aside class="sidebar glass" id="sidebar">
-      
-      
-      
-      
-      
 
       <button
         class="nav-item active"
+        data-page="about"
+        aria-label="О нас">
+        <svg class="icon"><use href="#icon-info"/></svg>
+        <span class="nav-label">О нас</span>
+        <span class="tooltip glass">О нас</span>
+      </button>
+
+      <button
+        class="nav-item"
         data-page="home"
         aria-label="Главная">
         <svg class="icon"><use href="#icon-home"/></svg>
         <span class="nav-label">Главная</span>
         <span class="tooltip glass">Главная</span>
       </button>
-      
 
       <button
         class="nav-item"
@@ -101,7 +115,6 @@
         <span class="nav-label">Серверы</span>
         <span class="tooltip glass">Серверы</span>
       </button>
-      
 
       <button
         class="nav-item"
@@ -111,7 +124,6 @@
         <span class="nav-label">Магазин</span>
         <span class="tooltip glass">Магазин</span>
       </button>
-      
 
       <button
         class="nav-item"
@@ -121,7 +133,6 @@
         <span class="nav-label">Скины</span>
         <span class="tooltip glass">Скины</span>
       </button>
-      
 
       <button
         class="nav-item"
@@ -131,7 +142,6 @@
         <span class="nav-label">Рейтинг</span>
         <span class="tooltip glass">Рейтинг</span>
       </button>
-      
 
       <button
         class="nav-item"
@@ -141,7 +151,6 @@
         <span class="nav-label">Сражения</span>
         <span class="tooltip glass">Сражения</span>
       </button>
-      
 
       <button
         class="nav-item"
@@ -151,7 +160,6 @@
         <span class="nav-label">Инвентарь</span>
         <span class="tooltip glass">Инвентарь</span>
       </button>
-      
 
       <button
         class="nav-item"
@@ -161,7 +169,6 @@
         <span class="nav-label">Правила</span>
         <span class="tooltip glass">Правила</span>
       </button>
-      
 
       <button
         class="nav-item"
@@ -171,7 +178,6 @@
         <span class="nav-label">Жалобы</span>
         <span class="tooltip glass">Жалобы</span>
       </button>
-      
 
       <button
         class="nav-item"
@@ -181,7 +187,6 @@
         <span class="nav-label">Баны</span>
         <span class="tooltip glass">Баны</span>
       </button>
-      
 
       <button
         class="nav-item"
@@ -190,16 +195,6 @@
         <svg class="icon"><use href="#icon-chart"/></svg>
         <span class="nav-label">Статистика</span>
         <span class="tooltip glass">Статистика</span>
-      </button>
-      
-
-      <button
-        class="nav-item"
-        data-page="about"
-        aria-label="О нас">
-        <svg class="icon"><use href="#icon-info"/></svg>
-        <span class="nav-label">О нас</span>
-        <span class="tooltip glass">О нас</span>
       </button>
       
     </aside>
@@ -226,6 +221,9 @@
             <span class="online-dot"></span>
             <span id="onlineCount">—</span>
           </div>
+          
+          <span class="demo-badge" title="Пустые разделы заполнены примерами: игроки, покупки и баны выдуманы. Настоящие данные заменят их автоматически.">Демо<span class="demo-badge-full">-данные</span></span>
+          
         </div>
         <div class="header-right">
           <a href="#" class="hdr-icon-btn" aria-label="Telegram"><svg class="icon"><use href="#icon-telegram"/></svg></a>
@@ -293,7 +291,7 @@
 
       <div class="content">
         <!-- Главная -->
-        <section class="page active" id="page-home" data-page="home">
+        <section class="page" id="page-home" data-page="home">
           <div class="data-section modes-row">
             <div class="modes-col">
               <div class="section-label">Режимы</div>
@@ -302,7 +300,6 @@
               </div>
             </div>
 
-            
             <div class="bp-col">
               <div class="section-label">Battle Pass</div>
               <div class="bp-banner"
@@ -415,7 +412,7 @@
         </section>
 
         <!-- О нас -->
-        <section class="page" id="page-about" data-page="about">
+        <section class="page active" id="page-about" data-page="about">
           <div class="landing">
             <div class="land-hero glass">
               <div class="land-hero-glow" aria-hidden="true"></div>
@@ -687,11 +684,9 @@
                         <li class="prv-perk-extra">
                           <svg class="icon"><use href="#icon-check"/></svg><span>Личное меню !vip</span>
                         </li>
-                        
-                        
+
                       </ul>
-                      
-                      
+
                       <button type="button" class="prv-more" aria-expanded="false">
                         <span class="prv-more-text">Ещё 2</span>
                         <svg class="icon"><use href="#icon-chevron-down"/></svg>
@@ -749,15 +744,13 @@
                         <li>
                           <svg class="icon"><use href="#icon-check"/></svg><span>Авто-банихоп (удержание пробела)</span>
                         </li>
-                        
-                        
+
                         <li class="prv-perk-inherited prv-perk-extra">
                           <svg class="icon"><use href="#icon-plus"/></svg><span>Броня, дефузер, меню !vip</span>
                         </li>
                         
                       </ul>
-                      
-                      
+
                       <button type="button" class="prv-more" aria-expanded="false">
                         <span class="prv-more-text">Ещё 1</span>
                         <svg class="icon"><use href="#icon-chevron-down"/></svg>
@@ -815,15 +808,13 @@
                         <li>
                           <svg class="icon"><use href="#icon-check"/></svg><span>Настройка FOV (90 / 100 / 110 / 120)</span>
                         </li>
-                        
-                        
+
                         <li class="prv-perk-inherited prv-perk-extra">
                           <svg class="icon"><use href="#icon-plus"/></svg><span>Банихоп, броня, дефузер, 2 аптечки</span>
                         </li>
                         
                       </ul>
-                      
-                      
+
                       <button type="button" class="prv-more" aria-expanded="false">
                         <span class="prv-more-text">Ещё 1</span>
                         <svg class="icon"><use href="#icon-chevron-down"/></svg>
@@ -893,15 +884,13 @@
                         <li class="prv-perk-extra">
                           <svg class="icon"><use href="#icon-check"/></svg><span>Действует на 2 серверах проекта</span>
                         </li>
-                        
-                        
+
                         <li class="prv-perk-inherited prv-perk-extra">
                           <svg class="icon"><use href="#icon-plus"/></svg><span>Гранаты, FOV, банихоп, броня и др.</span>
                         </li>
                         
                       </ul>
-                      
-                      
+
                       <button type="button" class="prv-more" aria-expanded="false">
                         <span class="prv-more-text">Ещё 4</span>
                         <svg class="icon"><use href="#icon-chevron-down"/></svg>
@@ -971,15 +960,13 @@
                         <li class="prv-perk-extra">
                           <svg class="icon"><use href="#icon-check"/></svg><span>Доступ к эксклюзивным серверам</span>
                         </li>
-                        
-                        
+
                         <li class="prv-perk-inherited prv-perk-extra">
                           <svg class="icon"><use href="#icon-plus"/></svg><span>Антифлеш, +20 HP, респавн и всё ниже</span>
                         </li>
                         
                       </ul>
-                      
-                      
+
                       <button type="button" class="prv-more" aria-expanded="false">
                         <span class="prv-more-text">Ещё 4</span>
                         <svg class="icon"><use href="#icon-chevron-down"/></svg>
@@ -1667,36 +1654,28 @@
                 <div class="shop-side-block shop-side-servers">
                   <div class="shop-side-title"><svg class="icon"><use href="#icon-server"/></svg>Сервер</div>
                   <div class="shop-servers">
-                    
-                    
+
                     <button type="button" class="shop-server active" data-server="randomevents">
                       <span class="shop-server-dot"></span>
                       <span class="shop-server-name">RandomEvents</span>
                       <svg class="icon"><use href="#icon-check"/></svg>
                     </button>
-                    
-                    
-                    
+
                     <div class="shop-server soon" aria-disabled="true">
                       <svg class="icon shop-server-lock"><use href="#icon-lock"/></svg>
                       <span class="shop-server-name">Coming soon</span>
                     </div>
-                    
-                    
-                    
+
                     <div class="shop-server soon" aria-disabled="true">
                       <svg class="icon shop-server-lock"><use href="#icon-lock"/></svg>
                       <span class="shop-server-name">Coming soon</span>
                     </div>
-                    
-                    
-                    
+
                     <div class="shop-server soon" aria-disabled="true">
                       <svg class="icon shop-server-lock"><use href="#icon-lock"/></svg>
                       <span class="shop-server-name">Coming soon</span>
                     </div>
-                    
-                    
+
                   </div>
                 </div>
 
@@ -2453,13 +2432,7 @@
                               aria-selected="false" data-value="Оскорбления">Оскорбления</button>
                       
                       <button type="button" class="rep-opt" role="option"
-                              aria-selected="false" data-value="Мешает игре / тимкилл">Мешает игре / тимкилл</button>
-                      
-                      <button type="button" class="rep-opt" role="option"
-                              aria-selected="false" data-value="Злоупотребление привилегией">Злоупотребление привилегией</button>
-                      
-                      <button type="button" class="rep-opt" role="option"
-                              aria-selected="false" data-value="Реклама">Реклама</button>
+                              aria-selected="false" data-value="Помеха игре">Помеха игре</button>
                       
                       <button type="button" class="rep-opt" role="option"
                               aria-selected="false" data-value="Другое">Другое</button>
@@ -2489,7 +2462,6 @@
           </div>
         </section>
 
-        
         <section class="page" id="page-skins" data-page="skins">
           <div class="page-panel glass">
             <h2 class="page-title">Скины</h2>
@@ -2700,6 +2672,15 @@
 
   <script src="/cases/clutch-time/static/js/demo-api.js"></script>
   <script src="/cases/clutch-time/static/js/app.js"></script>
-  <script src="/cases/clutch-time/static/js/inline-2.js"></script>
+  <script>
+    /* Переход к разделу правил без смены вкладки сайта (хэш #rules остаётся) */
+    document.addEventListener("click", function (e) {
+      var link = e.target.closest("[data-rules-jump]");
+      if (!link) return;
+      e.preventDefault();
+      var el = document.getElementById(link.dataset.rulesJump);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  </script>
 </body>
 </html>
