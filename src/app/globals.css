@@ -995,6 +995,21 @@ button.list-row:hover .list-title { text-decoration: underline; text-underline-o
 .case-card:hover .case-open { background: var(--white); color: var(--black); border-color: var(--white); }
 @media (prefers-reduced-motion: reduce) { .case-shot img { transition: none; } .case-card:hover .case-shot img { transform: none; } }
 
+/* Промо-ролик во главе кейсов (PromoReel): карточка во всю ширину, кадр 16:9, кнопка просмотра поверх, окно со звуком. */
+.reel-card { margin-bottom: 16px; }
+.reel-shot { position: relative; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; cursor: pointer; }
+.reel-shot video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Кнопка лежит на самом ролике (в нём и светлые, и тёмные кадры), поэтому её цвет не зависит от темы: тёмное стекло и белый текст. */
+.reel-play { position: absolute; left: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px 12px 16px; border-radius: 999px; background: rgba(15, 20, 25, 0.72); color: #fff; font-size: 14px; font-weight: 600; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reel-card:hover .reel-play, .reel-shot:focus-visible .reel-play { transform: scale(1.05); }
+.reel-dialog { position: fixed; inset: 0; margin: auto; width: min(94vw, calc(90vh * 16 / 9)); max-width: none; height: fit-content; max-height: none; padding: 0; border: 0; border-radius: 16px; background: #000; overflow: hidden; }
+.reel-dialog::backdrop { background: rgba(0, 0, 0, 0.86); }
+.reel-dialog video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 16px; background: #000; }
+.reel-close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: rgba(15, 20, 25, 0.72); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+/* На телефоне ролик маленький: вместо надписи — круглая кнопка, кадр не закрываем */
+@media (max-width: 640px) { .reel-play { left: 10px; bottom: 10px; width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 0; gap: 0; } .reel-close { top: 8px; right: 8px; width: 36px; height: 36px; } .reel-dialog { width: 100vw; border-radius: 0; } .reel-dialog video { border-radius: 0; } }
+@media (prefers-reduced-motion: reduce) { .reel-play { transition: none; } .reel-card:hover .reel-play { transform: none; } }
+
 /* Видимый фокус с клавиатуры — один на весь сайт, в цвете текста темы. */
 :focus-visible {
   outline: 2px solid var(--white);

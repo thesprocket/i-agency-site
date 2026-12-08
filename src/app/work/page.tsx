@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
+import PromoReel from "@/components/sections/PromoReel";
 import SectionHead from "@/components/sections/SectionHead";
 
 export const metadata: Metadata = {
   title: "Кейсы — I-agency",
-  description: "Живые демо наших проектов: игровой проект Clutch Time и интернет-магазин DASEIN.",
+  description: "Промо-ролик студии в 3D и живые демо наших проектов: игровой проект Clutch Time и интернет-магазин DASEIN.",
   alternates: { canonical: "/work" },
 };
 
@@ -47,6 +48,10 @@ export default function Page() {
           }
           aside="Это не скриншоты, а рабочие копии сайтов: открывайте, листайте, нажимайте."
         />
+        {/* Во главе кейсов — промо-ролик студии во всю ширину (решение руководителя, 8 декабря 2026) */}
+        <div className="reveal">
+          <PromoReel />
+        </div>
         <ul className="grid gap-4 md:grid-cols-2">
           {CASES.map((c, i) => (
             <li key={c.href} className="reveal" style={{ transitionDelay: `${i * 80}ms` }}>
