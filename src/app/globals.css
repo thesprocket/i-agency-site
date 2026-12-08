@@ -296,6 +296,19 @@ body::after {
   border-color: var(--white);
 }
 
+/* Мобильное меню: три полоски, по нажатию складываются в крестик. Круглая кнопка размером с «Войти» по высоте. */
+.burger { position: relative; width: 46px; height: 46px; padding: 0; justify-content: center; }
+.burger span { position: absolute; left: 50%; width: 18px; height: 1.5px; margin-left: -9px; border-radius: 1px; background: currentColor; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s; }
+.burger span:nth-child(1) { transform: translateY(-6px); }
+.burger span:nth-child(3) { transform: translateY(6px); }
+.burger.is-open span:nth-child(1) { transform: rotate(45deg); }
+.burger.is-open span:nth-child(2) { opacity: 0; }
+.burger.is-open span:nth-child(3) { transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { .burger span { transition: none; } }
+.menu-theme { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px 7px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--muted); }
+.menu-theme span { width: 14px; height: 14px; border-radius: 999px; }
+.menu-theme[aria-pressed="true"] { border-color: var(--white); color: var(--white); }
+
 /* Подчёркивание ссылок «прорисовкой» */
 .link-u {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
@@ -340,6 +353,12 @@ body::after {
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   border-bottom-color: var(--line);
+}
+/* На телефоне текст под шапкой проезжает вплотную — подложка плотнее, чтобы он не читался сквозь неё */
+@media (max-width: 767px) {
+  .site-header.is-scrolled {
+    background: color-mix(in srgb, var(--black) 96%, transparent);
+  }
 }
 
 /* Мобильное меню */
@@ -406,21 +425,26 @@ body::after {
   transform-origin: bottom;
   transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
 }
-.service:hover::before {
-  transform: scaleY(1);
-}
-/* На залитой карточке второстепенный текст светлой темы давал контраст 4,4 (норма 4,5) — берём тон темнее. */
-.service:hover p {
-  color: var(--soft);
+/* Заливка при наведении — только там, где есть мышь: на телефоне после касания она «залипала» серым (запись с айфона, 8 декабря 2026). */
+@media (hover: hover) {
+  .service:hover::before {
+    transform: scaleY(1);
+  }
+  /* На залитой карточке второстепенный текст светлой темы давал контраст 4,4 (норма 4,5) — берём тон темнее. */
+  .service:hover p {
+    color: var(--soft);
+  }
 }
 .service-arrow {
   display: inline-block;
   color: var(--muted);
   transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1), color 0.3s;
 }
-.group:hover .service-arrow {
-  color: var(--white);
-  transform: translateX(4px) rotate(-45deg);
+@media (hover: hover) {
+  .group:hover .service-arrow {
+    color: var(--white);
+    transform: translateX(4px) rotate(-45deg);
+  }
 }
 .chip {
   padding: 5px 11px;
@@ -524,10 +548,15 @@ body::after {
     height: auto;
   }
 }
+/* Телефон (8 декабря 2026, по записи экрана с айфона): фоном сфера ложилась на заголовок и описание.
+   Теперь у неё своё место над текстом, по центру, и она яркая — превращение «знак → сфера» при переходе сохраняется. */
 @media (max-width: 767px) {
   .contact-orb {
-    right: -30vw;
-    width: 85vw;
+    position: relative;
+    inset: auto;
+    width: min(66vw, 280px);
+    margin: -8px auto 4px;
+    --orb-alpha: 0.9;
   }
 }
 
@@ -592,11 +621,10 @@ body::after {
   max-height: 120px;
   opacity: 1;
 }
+/* На телефоне плавающая кнопка садилась поверх текста; тема выбирается в меню «три полоски» */
 @media (max-width: 767px) {
   .theme-switch {
-    top: auto;
-    bottom: 16px;
-    transform: none;
+    display: none;
   }
 }
 /* Плавная смена темы: класс ставится на время переключения. */
@@ -986,13 +1014,13 @@ button.list-row:hover .list-title { text-decoration: underline; text-underline-o
 
 /* Кейсы (/work): карточка — ссылка на живое демо из public/cases */
 .case-card { display: block; padding: 14px 14px 24px; border: 1px solid var(--line); border-radius: 24px; transition: border-color 0.35s, background-color 0.35s; }
-.case-card:hover { border-color: var(--white); background: var(--ink-1); }
+@media (hover: hover) { .case-card:hover { border-color: var(--white); background: var(--ink-1); } }
 .case-shot { display: block; overflow: hidden; border-radius: 14px; aspect-ratio: 16 / 10; background: var(--ink-3); }
 .case-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.case-card:hover .case-shot img { transform: scale(1.035); }
+@media (hover: hover) { .case-card:hover .case-shot img { transform: scale(1.035); } }
 .case-card > span:not(.case-shot) { padding: 0 6px; }
 .case-open { flex-shrink: 0; margin-top: 2px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; transition: background-color 0.35s, color 0.35s, border-color 0.35s; }
-.case-card:hover .case-open { background: var(--white); color: var(--black); border-color: var(--white); }
+@media (hover: hover) { .case-card:hover .case-open { background: var(--white); color: var(--black); border-color: var(--white); } }
 @media (prefers-reduced-motion: reduce) { .case-shot img { transition: none; } .case-card:hover .case-shot img { transform: none; } }
 
 /* Промо-ролик во главе кейсов (PromoReel): карточка во всю ширину, кадр 16:9, кнопка просмотра поверх, окно со звуком. */

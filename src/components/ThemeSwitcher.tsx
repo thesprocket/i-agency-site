@@ -15,6 +15,17 @@ export function useTheme(): ThemeId {
   return useSyncExternalStore(subscribe, currentTheme, () => DEFAULT_THEME);
 }
 
+/** Сменить тему с плавным перетеканием цветов и запомнить выбор (переключатель и мобильное меню). */
+export function chooseTheme(id: ThemeId) {
+  const root = document.documentElement;
+  root.classList.add("theme-anim");
+  applyTheme(id);
+  try {
+    localStorage.setItem(THEME_KEY, id);
+  } catch {}
+  window.setTimeout(() => root.classList.remove("theme-anim"), 600);
+}
+
 /**
  * Переключатель тем: круглая кнопка справа по центру экрана (на телефоне — справа внизу).
  * По нажатию раскрываются три кружка; выбор запоминается в браузере.
@@ -43,15 +54,7 @@ export default function ThemeSwitcher() {
     };
   }, [open]);
 
-  const choose = (id: ThemeId) => {
-    const root = document.documentElement;
-    root.classList.add("theme-anim");
-    applyTheme(id);
-    try {
-      localStorage.setItem(THEME_KEY, id);
-    } catch {}
-    window.setTimeout(() => root.classList.remove("theme-anim"), 600);
-  };
+  const choose = chooseTheme;
 
   return (
     <div className={`theme-switch ${open ? "is-open" : ""}`}>

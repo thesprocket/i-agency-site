@@ -4,13 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ViewTransition, useEffect, useState } from "react";
 import LogoMark from "@/components/LogoMark";
+import { chooseTheme, useTheme } from "@/components/ThemeSwitcher";
+import { CONTACTS } from "@/lib/content";
+import { THEMES } from "@/lib/themes";
 import { useAuthLink } from "@/lib/authHint";
 import { NAV } from "@/lib/nav";
 
 /**
  * Шапка сайта. z-30, чтобы её не перекрывали hero и разделы (z-10).
  * На главной её проявляет интро (класс js-fade), на остальных страницах она видна сразу.
- * На мобильных меню открывается кнопкой «Меню» на весь экран. Справа — кнопка «Войти» в кабинет клиента;
+ * На мобильных меню открывается кнопкой с тремя полосками (превращается в крестик) на весь экран:
+ * разделы, вход, выбор темы и контакты (решение руководителя 8 декабря 2026 — слово «Меню» на телефоне не замечали). Справа — кнопка «Войти» в кабинет клиента;
  * после входа на ней написано «Кабинет» (или «Панель» у команды) — см. src/lib/authHint.ts.
  */
 export default function Header({ intro = false }: { intro?: boolean }) {
@@ -18,6 +22,7 @@ export default function Header({ intro = false }: { intro?: boolean }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const auth = useAuthLink(path);
+  const theme = useTheme();
 
   // После начала прокрутки у шапки появляется тёмная подложка с размытием,
   // чтобы контент под ней не просвечивал и не наезжал на меню.
@@ -78,12 +83,15 @@ export default function Header({ intro = false }: { intro?: boolean }) {
           <span className="md:hidden">
             <button
               type="button"
-              className="btn-ghost"
+              className={`btn-ghost burger ${open ? "is-open" : ""}`}
               aria-expanded={open}
               aria-controls="mobile-menu"
+              aria-label={open ? "Закрыть меню" : "Открыть меню"}
               onClick={() => setOpen((v) => !v)}
             >
-              {open ? "Закрыть" : "Меню"}
+              <span aria-hidden />
+              <span aria-hidden />
+              <span aria-hidden />
             </button>
           </span>
         </div>
@@ -92,7 +100,7 @@ export default function Header({ intro = false }: { intro?: boolean }) {
 
       <div
         id="mobile-menu"
-        className={`mobile-menu fixed inset-0 z-20 flex flex-col justify-end bg-black px-6 pb-12 pt-28 md:hidden ${open ? "is-open" : ""}`}
+        className={`mobile-menu fixed inset-0 z-20 flex flex-col justify-end overflow-y-auto bg-black px-6 pb-[max(3rem,env(safe-area-inset-bottom))] pt-28 md:hidden ${open ? "is-open" : ""}`}
         aria-hidden={!open}
         inert={!open}
       >
@@ -103,7 +111,7 @@ export default function Header({ intro = false }: { intro?: boolean }) {
               href={n.href}
               onClick={() => setOpen(false)}
               aria-current={path === n.href ? "page" : undefined}
-              className="mobile-link font-display flex items-baseline justify-between border-b border-[var(--line)] py-5 text-[34px] font-medium tracking-[-0.03em]"
+              className="mobile-link font-display flex items-baseline justify-between border-b border-[var(--line)] py-4 text-[32px] font-medium tracking-[-0.03em]"
               style={{ transitionDelay: open ? `${80 + i * 50}ms` : "0ms" }}
             >
               {n.label}
@@ -119,6 +127,24 @@ export default function Header({ intro = false }: { intro?: boolean }) {
         >
           {auth.menuLabel} <span aria-hidden>&nbsp;→</span>
         </Link>
+        <div className="mobile-link mt-8 flex items-center justify-between gap-4" style={{ transitionDelay: open ? `${130 + NAV.length * 50}ms` : "0ms" }}>
+          <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--label)]">Тема</span>
+          <span className="flex gap-2" role="group" aria-label="Выбор темы">
+            {THEMES.map((t) => (
+              <button key={t.id} type="button" className="menu-theme" aria-pressed={theme === t.id} onClick={() => chooseTheme(t.id)}>
+                <span style={{ background: t.bg, boxShadow: `inset 0 0 0 1px ${t.fg}33` }} aria-hidden />
+                {t.label}
+              </button>
+            ))}
+          </span>
+        </div>
+        <div className="mobile-link mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[var(--muted)]" style={{ transitionDelay: open ? `${180 + NAV.length * 50}ms` : "0ms" }}>
+          {CONTACTS.map((c) => (
+            <a key={c.label} href={c.href} className="link-u transition-colors hover:text-white">
+              {c.value}
+            </a>
+          ))}
+        </div>
       </div>
     </>
   );

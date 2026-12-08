@@ -138,10 +138,11 @@ export default function Experience() {
             </span>
           </span>
         </div>
-        <div className="font-mono absolute bottom-6 left-6 text-[12px] uppercase tracking-[0.12em] text-[var(--label)] md:left-10">
+        {/* На телефоне подписи по углам сходятся с кнопкой «Пропустить» посередине — там их нет. */}
+        <div className="font-mono absolute bottom-6 left-6 text-[12px] uppercase max-sm:hidden tracking-[0.12em] text-[var(--label)] md:left-10">
           I-agency / digital studio
         </div>
-        <div className="font-mono absolute bottom-6 right-6 text-[12px] tracking-[0.12em] text-[var(--label)] md:right-10">
+        <div className="font-mono absolute bottom-6 right-6 max-sm:hidden text-[12px] tracking-[0.12em] text-[var(--label)] md:right-10">
           <span ref={counter}>000</span>
         </div>
       </div>
@@ -160,7 +161,7 @@ export default function Experience() {
 
       <main className="relative z-10">
         <section className="hero-copy flex min-h-svh flex-col justify-end px-6 pb-24 md:justify-center md:px-10 md:pb-0">
-          <p className="js-fade font-mono mb-6 text-[12px] uppercase tracking-[0.14em] text-[var(--label)] md:mb-8">
+          <p data-hero-top className="js-fade font-mono mb-6 text-[12px] uppercase tracking-[0.14em] text-[var(--label)] md:mb-8">
             {/* На телефоне строка не помещается: «Digital-студия» стоит отдельной строкой, без повисшей точки. */}
             Digital-студия<span className="max-sm:hidden"> · </span>
             <br className="sm:hidden" />

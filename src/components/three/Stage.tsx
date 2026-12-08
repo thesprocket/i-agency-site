@@ -176,6 +176,31 @@ function makeCloud(parts: { geometry: THREE.BufferGeometry; cx: number }[]): Clo
 const guessFrame = (w: number) => (w < 768 ? w * 0.85 : w < 1180 ? w * 0.5 : clamp(w * 0.44, 320, 680));
 
 /** Какая метка сейчас на экране. Next держит прошлые страницы скрытыми (display: none) — их пропускаем. */
+/**
+ * Свободная полоса для знака на узком экране, в CSS-пикселях от верха холста: от низа шапки до подписи над заголовком hero.
+ * Берётся положение в начале страницы (прокрутка вычитается): знак стоит на месте, текст едет поверх него.
+ * Запас — сверху 16 px, снизу 28 px (знак «дышит» и тянется к пальцу). Пересчёт — не чаще раза в 250 мс.
+ */
+let fitCache: { at: number; h: number; head: number; v: { top: number; bottom: number } | null } = { at: -1e9, h: 0, head: 0, v: null };
+function heroFit(h: number) {
+  const now = performance.now();
+  if (now - fitCache.at < 250 && fitCache.h === h) return fitCache.v;
+  const mark = document.querySelector<HTMLElement>("[data-hero-top]");
+  const head = document.querySelector<HTMLElement>(".site-header");
+  let v: { top: number; bottom: number } | null = null;
+  if (mark?.offsetParent && head) {
+    // Высоту шапки берём, пока страница не прокручена: при прокрутке шапка становится ниже, а знак прыгать не должен.
+    const headH = window.scrollY <= 8 || !fitCache.head ? head.offsetHeight : fitCache.head;
+    fitCache.head = headH;
+    const top = headH + 16;
+    const bottom = mark.getBoundingClientRect().top + window.scrollY - 28;
+    // На совсем низком экране полосы может не хватить — тогда знак прячется (bottom ≤ top), а не лезет на текст.
+    v = { top, bottom: Math.max(top, bottom) };
+  }
+  fitCache = { ...fitCache, at: now, h, v };
+  return v;
+}
+
 function readAnchor(): { kind: Kind; el: HTMLElement | null; rect: DOMRect | null } {
   let logo = false;
   for (const el of document.querySelectorAll<HTMLElement>("[data-stage-anchor]")) {
@@ -414,12 +439,31 @@ function World({ reduce }: { reduce: boolean }) {
       const startY = ((motion.lockY * vp.height) / near) * k;
       const startScale = lerp(introScale, lockScale, k);
       const hm = motion.heroMix;
+      // Телефон и планшет стоя: знак сверху, текст hero прижат к низу. На айфоне видимая высота страницы
+      // меньше высоты холста (панель Safari), текст стоит выше — и знак перечёркивал подпись над заголовком.
+      // Поэтому знак вписывается в полосу между шапкой и подписью hero (data-hero-top), с запасом.
+      let heroY = wide ? 0 : vp.height * 0.27;
+      let heroS = heroScale;
+      if (!wide) {
+        const fit = heroFit(state.size.height);
+        if (fit) {
+          const w = vp.height / state.size.height; // единиц сцены на CSS-пиксель
+          const half = (LOGO_H * heroS) / 2 / w; // половина высоты знака в пикселях
+          const cy = state.size.height / 2 - heroY / w;
+          if (cy - half < fit.top || cy + half > fit.bottom) {
+            // Знак ниже 40 px уже не читается — убираем его совсем
+            const room = fit.bottom - fit.top;
+            heroS = room < 40 ? 0.0001 : Math.min(heroS, (room * w) / LOGO_H);
+            heroY = (state.size.height / 2 - (fit.top + fit.bottom) / 2) * w;
+          }
+        }
+      }
       hero.current.position.set(
         lerp(startX, wide ? vp.width * 0.25 : 0, hm),
-        lerp(startY, wide ? 0 : vp.height * 0.27, hm),
+        lerp(startY, heroY, hm),
         0,
       );
-      hero.current.scale.setScalar(lerp(startScale, heroScale, hm));
+      hero.current.scale.setScalar(lerp(startScale, heroS, hm));
 
       // Свет и «прорисовка»: срез идёт сверху вниз в локальных координатах модели.
       meshes.current.forEach((mesh, i) => {
