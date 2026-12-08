@@ -5,12 +5,13 @@ import gsap from "gsap";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { type SceneApi, arrivedInApp, stageNav, stageServerSnapshot, stageSnapshot, subscribeStage } from "@/lib/stage";
 import { buildIntroTimeline } from "@/lib/introTimeline";
-import { layoutCaption } from "@/lib/introCaption";
+import { layoutCaption, sizeCapLogo } from "@/lib/introCaption";
 import { SLOGAN, buildSloganLoop } from "@/lib/sloganLoop";
 import Magnetic from "@/components/Magnetic";
 import Header from "@/components/Header";
 import LogoMark from "@/components/LogoMark";
 import { useWebGL } from "@/components/three/WebGLGuard";
+import StageDiag from "@/components/three/StageDiag";
 
 const SEEN_KEY = "ia-intro-seen";
 
@@ -65,6 +66,15 @@ export default function Experience() {
       caption: caption.current,
     };
     const lock = layoutCaption(caption.current, capLogo.current, capWord.current);
+    // Шрифт подписи мог ещё не загрузиться (первый заход с телефона): когда придёт — разметить место знака заново,
+    // 3D-знак подхватит его из DOM сам. То же при повороте экрана и смене размера окна.
+    const capEl = caption.current;
+    const logoEl = capLogo.current;
+    const relayout = () => sizeCapLogo(capEl, logoEl);
+    const cs = getComputedStyle(capEl);
+    document.fonts?.load(`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`, "I-agency").then(relayout, () => {});
+    document.fonts?.addEventListener("loadingdone", relayout);
+    window.addEventListener("resize", relayout);
 
     const ctx = gsap.context(() => {
       const tl = buildIntroTimeline(
@@ -112,6 +122,8 @@ export default function Experience() {
 
     return () => {
       window.removeEventListener("keydown", onKey);
+      document.fonts?.removeEventListener("loadingdone", relayout);
+      window.removeEventListener("resize", relayout);
       ctx.revert();
       tlRef.current = null;
     };
@@ -158,6 +170,7 @@ export default function Experience() {
       )}
 
       <Header intro />
+      <StageDiag />
 
       <main className="relative z-10">
         <section className="hero-copy flex min-h-svh flex-col justify-end px-6 pb-24 md:justify-center md:px-10 md:pb-0">

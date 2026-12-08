@@ -67,6 +67,9 @@ const rig = {
   /** Текущая обрезка холста (clip-path) и сам блок холста. */
   clip: "",
   wrap: null as HTMLElement | null,
+  /** Место знака в подписи интро (.cap-logo) в долях <canvas>, замер последнего кадра до перехода в hero. */
+  capEl: null as HTMLElement | null,
+  lockLive: null as { x: number; y: number; h: number } | null,
   /** Рамка сферы на экране: центр и высота в CSS-пикселях; прозрачность из CSS (--orb-alpha). */
   fcx: 0,
   fcy: 0,
@@ -434,12 +437,31 @@ function World({ reduce }: { reduce: boolean }) {
       // Лицевая грань знака ближе к камере, чем плоскость z = 0, по которой считается viewport,
       // поэтому на экране она чуть крупнее. Делим масштаб и смещение на это увеличение,
       // чтобы лицевая грань встала точно в размеченное место подписи.
-      const rawScale = (motion.lockH * vp.height) / LOGO_H;
+      //
+      // Место берётся из DOM в каждом кадре (пока не начался переход в hero) и считается от прямоугольника
+      // самого <canvas> на экране. На iPhone размеры окна, рамки холста и холста расходятся из-за панелей Safari,
+      // и доли, посчитанные один раз от окна, уводили знак с подписи (8 декабря 2026).
+      const box = state.gl.domElement.getBoundingClientRect();
+      if (k === 0) rig.lockLive = null;
+      else if (motion.heroMix < 0.001) {
+        rig.capEl = rig.capEl?.isConnected ? rig.capEl : document.querySelector<HTMLElement>(".cap-logo");
+        const r = rig.capEl?.getBoundingClientRect();
+        if (r && r.height > 0 && box.height > 0) {
+          rig.lockLive = {
+            x: (r.left + r.width / 2 - (box.left + box.width / 2)) / box.width,
+            y: -(r.top + r.height / 2 - (box.top + box.height / 2)) / box.height,
+            h: r.height / box.height,
+          };
+        }
+      }
+      // Живой замер уже включает сдвиг подписи при печати, поэтому capShift к нему не добавляется.
+      const lk = rig.lockLive ?? { x: motion.lockX + motion.capShift, y: motion.lockY, h: motion.lockH };
+      const rawScale = (lk.h * vp.height) / LOGO_H;
       const camZ = cam.position.z;
       const near = camZ / (camZ - (LOGO_DEPTH / 2) * rawScale);
-      const lockScale = motion.lockH > 0 ? rawScale / near : introScale;
-      const startX = (((motion.lockX + motion.capShift) * vp.width) / near) * k;
-      const startY = ((motion.lockY * vp.height) / near) * k;
+      const lockScale = lk.h > 0 ? rawScale / near : introScale;
+      const startX = ((lk.x * vp.width) / near) * k;
+      const startY = ((lk.y * vp.height) / near) * k;
       const startScale = lerp(introScale, lockScale, k);
       const hm = motion.heroMix;
       // Телефон и планшет стоя: знак сверху, текст hero прижат к низу. На айфоне видимая высота страницы
@@ -448,16 +470,18 @@ function World({ reduce }: { reduce: boolean }) {
       let heroY = wide ? 0 : vp.height * 0.27;
       let heroS = heroScale;
       if (!wide) {
-        const fit = heroFit(state.size.height);
-        if (fit) {
-          const w = vp.height / state.size.height; // единиц сцены на CSS-пиксель
+        const fit = heroFit(box.height);
+        if (fit && box.height > 0) {
+          // Координаты экрана → холст: от фактического прямоугольника <canvas>, а не от 0 и state.size
+          const mid = box.top + box.height / 2;
+          const w = vp.height / box.height; // единиц сцены на CSS-пиксель
           const half = (LOGO_H * heroS) / 2 / w; // половина высоты знака в пикселях
-          const cy = state.size.height / 2 - heroY / w;
+          const cy = mid - heroY / w;
           if (cy - half < fit.top || cy + half > fit.bottom) {
             // Знак ниже 40 px уже не читается — убираем его совсем
             const room = fit.bottom - fit.top;
             heroS = room < 40 ? 0.0001 : Math.min(heroS, (room * w) / LOGO_H);
-            heroY = (state.size.height / 2 - (fit.top + fit.bottom) / 2) * w;
+            heroY = (mid - (fit.top + fit.bottom) / 2) * w;
           }
         }
       }

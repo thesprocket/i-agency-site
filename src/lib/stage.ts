@@ -74,7 +74,7 @@ export const stageNav = {
  * и знак в подписи интро съезжал вниз на половину этой разницы (8 декабря 2026).
  */
 export function stageRect(): { left: number; top: number; width: number; height: number } {
-  const el = typeof document === "undefined" ? null : document.querySelector<HTMLElement>(".stage-canvas");
+  const el = typeof document === "undefined" ? null : (document.querySelector<HTMLElement>(".stage-canvas canvas") ?? document.querySelector<HTMLElement>(".stage-canvas"));
   const r = el?.getBoundingClientRect();
   if (r && r.width > 0 && r.height > 0) return { left: r.left, top: r.top, width: r.width, height: r.height };
   return { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
