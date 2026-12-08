@@ -7,11 +7,14 @@
  *    50 на логин. Так один атакующий не может «запереть» вход админу для всех остальных.
  *    Адреса в журнале попыток хранятся только хешем с секретом сервера.
  *  - Изменяющие запросы принимаются только с нашего же сайта (проверка Origin).
+ *  - Админы входят в два шага: пароль, затем код из приложения (TOTP) или резервный код. Без подключённой 2FA
+ *    пароль открывает только экран подключения (сессия stage = 'setup'). Сброс 2FA — `npm run admin -- 2fa-reset <логин>`.
  */
 import { createHash, randomBytes, randomInt, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { db, now } from "./db";
 import { BodyError, clientIp, ipHash, readJsonObject } from "./guard";
+import { normalizeRecovery, recoveryHash, verifyCode } from "./totp.mjs";
 
 export { clientIp };
 
@@ -119,30 +122,37 @@ export async function checkLogin(kind: Kind, request: Request, rawLogin: unknown
 // ───────── сессии ─────────
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
-/** Удалить истёкшие сессии (при входе и не чаще раза в 10 минут при проверке сессии). */
+/** Удалить истёкшие сессии и талоны входа (при входе и не чаще раза в 10 минут при проверке сессии). */
 let lastSessionSweep = 0;
 function sweepSessions(force = false) {
   const t = now();
   if (!force && t - lastSessionSweep < 10 * 60_000) return;
   lastSessionSweep = t;
   db().prepare("DELETE FROM sessions WHERE expires_at < ?").run(t);
+  db().prepare("DELETE FROM login_tickets WHERE expires_at < ?").run(t);
 }
 
-export async function startSession(kind: Kind, userId: number) {
+/**
+ * stage: 'full' — обычная сессия; 'setup' — админ ввёл верный пароль, но 2FA ещё не подключена:
+ * такая сессия открывает только подключение 2FA (/api/admin/2fa), живёт 30 минут.
+ */
+export async function startSession(kind: Kind, userId: number, stage: "full" | "setup" = "full") {
   sweepSessions(true);
   const token = randomBytes(32).toString("base64url");
   const t = now();
-  db().prepare("INSERT INTO sessions (token_hash, kind, user_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)").run(
-    sha(token), kind, userId, t, t + TTL[kind],
+  const ttl = stage === "setup" ? SETUP_TTL : TTL[kind];
+  db().prepare("INSERT INTO sessions (token_hash, kind, user_id, created_at, expires_at, stage) VALUES (?, ?, ?, ?, ?, ?)").run(
+    sha(token), kind, userId, t, t + ttl, stage,
   );
   (await cookies()).set(COOKIE[kind], token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: TTL[kind] / 1000,
+    maxAge: ttl / 1000,
   });
 }
+const SETUP_TTL = 30 * 60_000;
 
 export async function endSession(kind: Kind) {
   const jar = await cookies();
@@ -151,18 +161,48 @@ export async function endSession(kind: Kind) {
   jar.delete(COOKIE[kind]);
 }
 
-/** id пользователя текущей сессии или null. Проверяется на сервере при каждом запросе. */
-export async function sessionUser(kind: Kind): Promise<number | null> {
+/** Сессия текущего запроса: id пользователя и стадия, или null. Проверяется на сервере при каждом запросе. */
+async function sessionRow(kind: Kind): Promise<{ userId: number; stage: string; tokenHash: string } | null> {
   const token = (await cookies()).get(COOKIE[kind])?.value;
   if (!token) return null;
   sweepSessions();
-  const row = db().prepare("SELECT user_id, expires_at FROM sessions WHERE token_hash = ? AND kind = ?").get(sha(token), kind);
+  const tokenHash = sha(token);
+  const row = db().prepare("SELECT user_id, expires_at, stage FROM sessions WHERE token_hash = ? AND kind = ?").get(tokenHash, kind);
   if (!row) return null;
   if (Number(row.expires_at) < now()) {
-    db().prepare("DELETE FROM sessions WHERE token_hash = ?").run(sha(token));
+    db().prepare("DELETE FROM sessions WHERE token_hash = ?").run(tokenHash);
     return null;
   }
-  return Number(row.user_id);
+  return { userId: Number(row.user_id), stage: String(row.stage), tokenHash };
+}
+
+/** id пользователя полноценной сессии или null. Сессия «подключение 2FA» сюда не проходит. */
+export async function sessionUser(kind: Kind): Promise<number | null> {
+  const s = await sessionRow(kind);
+  return s && s.stage === "full" ? s.userId : null;
+}
+
+/** Админ с любой стадией сессии — только для подключения 2FA и /api/admin/me. */
+export async function adminSession(): Promise<{ id: number; login: string; stage: string; tokenHash: string } | null> {
+  const s = await sessionRow("admin");
+  if (!s) return null;
+  const row = db().prepare("SELECT id, login FROM admins WHERE id = ?").get(s.userId);
+  return row ? { id: Number(row.id), login: String(row.login), stage: s.stage, tokenHash: s.tokenHash } : null;
+}
+
+/** 2FA подключена: сессия становится полноценной с обычным сроком. */
+export async function promoteAdminSession(tokenHash: string) {
+  const t = now();
+  db().prepare("UPDATE sessions SET stage = 'full', expires_at = ? WHERE token_hash = ?").run(t + TTL.admin, tokenHash);
+  const token = (await cookies()).get(COOKIE.admin)?.value;
+  if (token)
+    (await cookies()).set(COOKIE.admin, token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: TTL.admin / 1000,
+    });
 }
 
 /** Завершить все сессии пользователя (например, после смены пароля клиента). */
@@ -226,16 +266,74 @@ export async function handleLogin(kind: Kind, request: Request): Promise<Respons
     const status = e instanceof BodyError ? e.status : 400;
     return json({ ok: false, error: "bad_body" }, status);
   }
+  if (kind === "admin" && typeof body.ticket === "string") return adminCodeStep(request, body);
   const res = await checkLogin(kind, request, body.login, body.password);
   if (!res.ok) {
     if (res.error === "locked")
       return json({ ok: false, error: "locked", retryAfter: res.retryAfter }, 429, { "Retry-After": String(res.retryAfter) });
     return json({ ok: false, error: "bad_credentials" }, 401);
   }
-  await startSession(kind, res.userId);
   if (kind === "admin") {
-    const row = db().prepare("SELECT login FROM admins WHERE id = ?").get(res.userId);
-    if (row) logAdmin(String(row.login), "login");
+    // Двухфакторный вход обязателен для админов (8 декабря 2026). Пароль верный:
+    // 2FA подключена — выдаём талон на 5 минут и ждём код; не подключена — сессия только для подключения.
+    const row = db().prepare("SELECT login, totp_secret FROM admins WHERE id = ?").get(res.userId);
+    const login = String(row?.login ?? "");
+    if (row?.totp_secret) {
+      const ticket = randomBytes(32).toString("base64url");
+      db().prepare("INSERT INTO login_tickets (token_hash, admin_id, expires_at) VALUES (?, ?, ?)").run(sha(ticket), res.userId, now() + TICKET_TTL);
+      return json({ ok: true, step: "code", ticket });
+    }
+    await startSession("admin", res.userId, "setup");
+    logAdmin(login, "loginSetup");
+    return json({ ok: true, setup: true });
   }
+  await startSession(kind, res.userId);
+  return json({ ok: true });
+}
+
+// ───────── второй шаг входа админа: код из приложения или резервный код ─────────
+const TICKET_TTL = 5 * 60_000;
+const TICKET_TRIES = 5;
+
+async function adminCodeStep(request: Request, body: Record<string, unknown>): Promise<Response> {
+  const ticket = String(body.ticket).slice(0, 100);
+  const code = typeof body.code === "string" ? body.code.slice(0, 40) : "";
+  const ipKey = [{ key: `code:${ipHash(clientIp(request))}`, limit: IP_LIMIT }];
+  const wait = lockedFor(ipKey);
+  if (wait > 0) return json({ ok: false, error: "locked", retryAfter: wait }, 429, { "Retry-After": String(wait) });
+
+  const d = db();
+  const tk = d.prepare("SELECT admin_id, expires_at, tries FROM login_tickets WHERE token_hash = ?").get(sha(ticket));
+  if (!tk || Number(tk.expires_at) < now()) return json({ ok: false, error: "ticket_expired" }, 410);
+  const admin = d.prepare("SELECT id, login, totp_secret, totp_step FROM admins WHERE id = ?").get(tk.admin_id);
+  if (!admin?.totp_secret) return json({ ok: false, error: "ticket_expired" }, 410);
+
+  let how = "";
+  const step = verifyCode(String(admin.totp_secret), code, Number(admin.totp_step));
+  if (step) {
+    d.prepare("UPDATE admins SET totp_step = ? WHERE id = ?").run(step, admin.id);
+    how = "login";
+  } else if (normalizeRecovery(code).length === 10) {
+    const r = d.prepare("SELECT rowid FROM admin_recovery WHERE admin_id = ? AND code_hash = ? AND used_at IS NULL").get(admin.id, recoveryHash(code));
+    if (r) {
+      d.prepare("UPDATE admin_recovery SET used_at = ? WHERE rowid = ?").run(now(), r.rowid);
+      how = "loginRecovery";
+    }
+  }
+
+  if (!how) {
+    d.prepare("INSERT INTO login_attempts (key, at) VALUES (?, ?)").run(ipKey[0].key, now());
+    const tries = Number(tk.tries) + 1;
+    if (tries >= TICKET_TRIES) {
+      d.prepare("DELETE FROM login_tickets WHERE token_hash = ?").run(sha(ticket));
+      return json({ ok: false, error: "ticket_expired" }, 410);
+    }
+    d.prepare("UPDATE login_tickets SET tries = ? WHERE token_hash = ?").run(tries, sha(ticket));
+    return json({ ok: false, error: "bad_code", triesLeft: TICKET_TRIES - tries }, 401);
+  }
+
+  d.prepare("DELETE FROM login_tickets WHERE token_hash = ?").run(sha(ticket));
+  await startSession("admin", Number(admin.id));
+  logAdmin(String(admin.login), how);
   return json({ ok: true });
 }

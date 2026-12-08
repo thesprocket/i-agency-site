@@ -1,6 +1,8 @@
-import { currentAdmin, json } from "@/lib/server/auth";
+import { adminSession, json } from "@/lib/server/auth";
 
+/** Кто вошёл. setup: true — пароль верный, но 2FA ещё не подключена (доступно только подключение). */
 export async function GET() {
-  const admin = await currentAdmin();
-  return admin ? json({ ok: true, login: admin.login }) : json({ ok: false, error: "unauthorized" }, 401);
+  const a = await adminSession();
+  if (!a) return json({ ok: false, error: "unauthorized" }, 401);
+  return json({ ok: true, login: a.login, setup: a.stage !== "full" });
 }

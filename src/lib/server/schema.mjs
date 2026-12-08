@@ -181,6 +181,29 @@ export const MIGRATIONS = [
     PRIMARY KEY (site_id, paid_until, days)
   );
   `,
+  // 5 — двухфакторный вход админов (TOTP), 8 декабря 2026, docs/security-plan-2026-12-08.md.
+  // totp_secret — подключённый ключ (base32), totp_pending — выданный, но ещё не подтверждённый кодом;
+  // totp_step — номер последнего принятого 30-секундного шага (один код нельзя использовать дважды).
+  // sessions.stage: 'full' — обычная сессия, 'setup' — пароль верный, но 2FA ещё не подключена: доступно только подключение.
+  // login_tickets — между паролем и кодом (5 минут, не больше 5 попыток); admin_recovery — резервные коды (хеши).
+  `
+  ALTER TABLE admins ADD COLUMN totp_secret TEXT;
+  ALTER TABLE admins ADD COLUMN totp_pending TEXT;
+  ALTER TABLE admins ADD COLUMN totp_step INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE sessions ADD COLUMN stage TEXT NOT NULL DEFAULT 'full';
+  CREATE TABLE login_tickets (
+    token_hash TEXT PRIMARY KEY,
+    admin_id INTEGER NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL,
+    tries INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE TABLE admin_recovery (
+    admin_id INTEGER NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
+    code_hash TEXT NOT NULL,
+    used_at INTEGER
+  );
+  CREATE INDEX admin_recovery_admin ON admin_recovery(admin_id);
+  `,
 ];
 
 /** Применить недостающие миграции. db — DatabaseSync из node:sqlite. */

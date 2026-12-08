@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import LoginForm from "./LoginForm";
+import { RecoveryModal, TwoFactorSetup } from "./TwoFactor";
 import ProjectBoard from "./ProjectBoard";
 import Analytics from "./Analytics";
 import HostingAdmin from "./HostingAdmin";
@@ -24,13 +25,16 @@ type Creds = { login: string; password: string; title: string };
 
 export default function AdminApp() {
   const [me, setMe] = useState<string | null | undefined>(undefined);
+  const [setup, setSetup] = useState(false);
+  const [recovery, setRecovery] = useState(false);
   const [creds, setCreds] = useState<Creds | null>(null);
   const hash = useHash();
 
   const check = useCallback(() => {
-    api<{ login: string }>("/api/admin/me")
+    api<{ login: string; setup?: boolean }>("/api/admin/me")
       .then((r) => {
-        setAuthHint("admin", true);
+        setAuthHint("admin", !r.setup);
+        setSetup(Boolean(r.setup));
         setMe(r.login);
       })
       .catch((e: Error & { status?: number }) => {
@@ -50,10 +54,19 @@ export default function AdminApp() {
         endpoint="/api/admin/login"
         eyebrow="I-agency / Панель администратора"
         title="Вход для команды"
-        hint="Только для аккаунтов студии. После 5 неверных попыток вход для логина блокируется на 15 минут."
+        hint="Только для аккаунтов студии. Вход в два шага: пароль и код из приложения на телефоне. После 5 неверных попыток вход блокируется на 15 минут."
         onDone={check}
       />
     );
+
+  const logout = async () => {
+    await api("/api/admin/logout", {}).catch(() => {});
+    setAuthHint("admin", false);
+    setMe(null);
+  };
+
+  // Пароль верный, но 2FA ещё не подключена: пока не подключит, панель не открывается (сервер тоже не пустит).
+  if (setup) return <TwoFactorSetup login={me} onDone={check} onLogout={logout} />;
 
   // Сервер ответил 401 посреди работы: сессия истекла — и в шапке снова «Войти».
   const authLost = () => {
@@ -64,19 +77,13 @@ export default function AdminApp() {
   const projectId = Number(params.get("p"));
   const hosting = params.has("hosting");
 
-  const logout = async () => {
-    await api("/api/admin/logout", {}).catch(() => {});
-    setAuthHint("admin", false);
-    setMe(null);
-  };
-
   return (
     <>
       <div className="mb-10 flex flex-wrap items-center justify-between gap-3">
         <p className="eyebrow">
           Панель администратора / {me}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {(projectId > 0 || hosting) && (
             <button type="button" className="btn-sm" onClick={() => go("")}>
               ← Все брифы и проекты
@@ -87,11 +94,15 @@ export default function AdminApp() {
               Хостинг клиентов
             </button>
           )}
+          <button type="button" className="btn-sm" onClick={() => setRecovery(true)}>
+            Резервные коды
+          </button>
           <button type="button" className="btn-sm" onClick={logout}>
             Выйти
           </button>
         </div>
       </div>
+      {recovery && <RecoveryModal onClose={() => setRecovery(false)} />}
 
       {hosting ? (
         <HostingAdmin onAuthLost={authLost} />
@@ -217,6 +228,11 @@ type LogItem = { id: number; admin: string; action: string; projectId: number | 
 
 const ACTION_NAMES: Record<string, string> = {
   login: "Вход в панель администратора",
+  loginRecovery: "Вход по резервному коду",
+  loginSetup: "Вход по паролю для подключения 2FA",
+  "2faOn": "Подключил вход по коду (2FA)",
+  "2faRecovery": "Получил новые резервные коды",
+  "2faReset": "2FA сброшена командой на сервере",
   logout: "Выход",
   take: "Взял бриф в работу",
   resetPassword: "Выдал новый пароль клиенту",

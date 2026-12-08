@@ -7,6 +7,7 @@
  *   npm run admin -- add <логин>      создать админа; пароль сгенерируется и покажется один раз
  *   npm run admin -- reset <логин>    выдать новый пароль (все сессии этого админа закрываются)
  *   npm run admin -- remove <логин>   удалить админа
+ *   npm run admin -- 2fa-reset <логин>  сбросить вход по коду (потерян телефон); подключить заново при входе
  *   npm run admin -- list             список логинов
  *
  * База: data/iagency.db или DATABASE_PATH. Схема та же, что у сайта (src/lib/server/schema.mjs).
@@ -126,13 +127,25 @@ switch (cmd) {
     console.log(`Админ ${login} удалён.`);
     break;
   }
+  case "2fa-reset": {
+    // Потерян телефон: отключить 2FA. При следующем входе по паролю админ подключит её заново.
+    needLogin();
+    const row = findAdmin();
+    db.prepare("UPDATE admins SET totp_secret = NULL, totp_pending = NULL, totp_step = 0 WHERE id = ?").run(row.id);
+    db.prepare("DELETE FROM admin_recovery WHERE admin_id = ?").run(row.id);
+    db.prepare("DELETE FROM sessions WHERE kind = 'admin' AND user_id = ?").run(row.id);
+    db.prepare("INSERT INTO admin_log (admin, action, detail, at) VALUES (?, '2faReset', 'консоль', ?)").run(login, Date.now());
+    console.log(`Вход по коду для ${login} сброшен, сессии закрыты. При следующем входе по паролю — подключить заново.`);
+    break;
+  }
   case "list": {
-    const rows = db.prepare("SELECT login, created_at FROM admins ORDER BY id").all();
+    const rows = db.prepare("SELECT login, created_at, totp_secret IS NOT NULL AS tfa FROM admins ORDER BY id").all();
     if (!rows.length) console.log("Админов нет. Создать: npm run admin -- set <логин>");
-    for (const r of rows) console.log(`${r.login}  (с ${new Date(r.created_at).toLocaleDateString("ru-RU")})`);
+    for (const r of rows)
+      console.log(`${r.login}  (с ${new Date(r.created_at).toLocaleDateString("ru-RU")})  2FA: ${r.tfa ? "подключена" : "не подключена"}`);
     break;
   }
   default:
-    console.log("Команды: set <логин> | add <логин> | reset <логин> | remove <логин> | list");
+    console.log("Команды: set <логин> | add <логин> | reset <логин> | remove <логин> | 2fa-reset <логин> | list");
 }
 db.close();

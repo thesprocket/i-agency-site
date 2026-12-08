@@ -1,0 +1,10 @@
+export declare const STEP_MS: number;
+export declare function base32(buf: Uint8Array): string;
+export declare function fromBase32(s: string): Buffer;
+export declare function newSecret(): string;
+export declare function codeAt(secretB32: string, step: number): string;
+export declare function verifyCode(secretB32: string, code: unknown, lastStep?: number, nowMs?: number): number;
+export declare function otpauthUri(login: string, secretB32: string): string;
+export declare function newRecoveryCodes(n?: number): string[];
+export declare function normalizeRecovery(s: unknown): string;
+export declare function recoveryHash(s: unknown): string;
