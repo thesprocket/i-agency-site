@@ -20,7 +20,7 @@ import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.j
 import { LOGO_BOX, LOGO_DEPTH, LOGO_H } from "@/lib/logoGeometry";
 import { makeLogoGeometries } from "@/lib/logoMesh";
 import { motion } from "@/lib/motion";
-import { STAGE_ROUTES, setStageApi, setStageIdle, stageNav, stageSnapshot, subscribeStage } from "@/lib/stage";
+import { STAGE_ROUTES, setStageApi, setStageIdle, stageNav, stageRect, stageSnapshot, subscribeStage } from "@/lib/stage";
 import { useTheme } from "@/components/ThemeSwitcher";
 
 const { damp, lerp, clamp, smoothstep, degToRad } = THREE.MathUtils;
@@ -279,8 +279,10 @@ function World({ reduce }: { reduce: boolean }) {
 
   useEffect(() => {
     const track = (e: PointerEvent) => {
-      motion.px = (e.clientX / window.innerWidth) * 2 - 1;
-      motion.py = -((e.clientY / window.innerHeight) * 2 - 1);
+      // От холста, а не от окна: на iPhone холст выше видимой части (stageRect)
+      const s = stageRect();
+      motion.px = ((e.clientX - s.left) / s.width) * 2 - 1;
+      motion.py = -(((e.clientY - s.top) / s.height) * 2 - 1);
       // Для сферы курсор считается относительно её рамки.
       rig.cx = e.clientX;
       rig.cy = e.clientY;
@@ -298,7 +300,8 @@ function World({ reduce }: { reduce: boolean }) {
     let spinning: gsap.core.Timeline | null = null;
     const burstLogo = () => {
       if (motion.pointerMix < 0.5 || spinning?.isActive()) return;
-      const aspect = window.innerWidth / window.innerHeight;
+      const s = stageRect();
+      const aspect = s.width / s.height;
       const near = meshes.current.some((mesh) => {
         if (!mesh) return false;
         const c = TMP.set(0, 0, 0).applyMatrix4(mesh.matrixWorld).project(camera);

@@ -68,6 +68,18 @@ export const stageNav = {
   logoIntro: false,
 };
 
+/**
+ * Прямоугольник общего 3D-холста на экране. Считать доли и координаты для 3D — только от него, не от window.innerHeight:
+ * в Safari на iPhone холст (fixed, inset 0) уходит под полупрозрачную нижнюю панель и выше видимой части окна,
+ * и знак в подписи интро съезжал вниз на половину этой разницы (8 декабря 2026).
+ */
+export function stageRect(): { left: number; top: number; width: number; height: number } {
+  const el = typeof document === "undefined" ? null : document.querySelector<HTMLElement>(".stage-canvas");
+  const r = el?.getBoundingClientRect();
+  if (r && r.width > 0 && r.height > 0) return { left: r.left, top: r.top, width: r.width, height: r.height };
+  return { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+}
+
 /** Пришли на страницу переходом по сайту (а не открыли её первой). */
 export function arrivedInApp() {
   return stageNav.moved || (typeof window !== "undefined" && window.location.pathname !== stageNav.initialPath);

@@ -1,5 +1,6 @@
 import { LOGO_H, LOGO_W } from "@/lib/logoGeometry";
 import type { CaptionLock } from "@/lib/introTimeline";
+import { stageRect } from "@/lib/stage";
 
 /**
  * Подпись интро — вариант «Строка» (выбор руководителя, 5 декабря 2026):
@@ -35,12 +36,14 @@ export function layoutCaption(caption: HTMLElement, logoBox: HTMLElement, word: 
   logoBox.style.transform = `translateY(${baseline - capH / 2 - size / 2}px)`;
   caption.style.setProperty("--cap-h", `${capH}px`);
 
+  // Доли — от холста, а не от окна: на iPhone холст выше видимой части (см. stageRect).
   const r = logoBox.getBoundingClientRect();
-  const W = window.innerWidth;
-  const H = window.innerHeight;
+  const s = stageRect();
+  const W = s.width;
+  const H = s.height;
   return {
-    lockX: (r.left + r.width / 2 - W / 2) / W,
-    lockY: -(r.top + r.height / 2 - H / 2) / H,
+    lockX: (r.left + r.width / 2 - (s.left + W / 2)) / W,
+    lockY: -(r.top + r.height / 2 - (s.top + H / 2)) / H,
     lockH: r.height / H,
     // Пока слово не напечатано, связка сдвинута вправо на половину слова — так видимая часть
     // (знак и курсор) стоит по центру экрана. Во время печати сдвиг плавно уходит в ноль.
