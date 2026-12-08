@@ -1,0 +1,20 @@
+# Dependabot (docs/security-plan-2026-12-08.md, п. 2.9): раз в неделю GitHub проверяет пакеты npm и открывает PR с обновлениями.
+# Мелкие обновления (minor, patch) — одним PR, крупные (major) — каждое отдельно: их смотрим вручную.
+# Перед слиянием PR: npm ci && npm run build && npm test, затем npm run security на локальной сборке.
+# Предупреждения об уязвимостях включаются в настройках репозитория: Settings → Advanced Security → Dependabot alerts.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Europe/Moscow
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    labels: [dependencies]
+    commit-message:
+      prefix: deps
