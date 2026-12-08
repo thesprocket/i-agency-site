@@ -35,14 +35,44 @@ async function setSessionCookie(kind: Kind, token: string, maxAgeSec: number) {
 }
 
 // ───────── пароли ─────────
-const N = 16384, R = 8, P = 1, KEYLEN = 64;
+/*
+ * scrypt N=2^17, r=8, p=1 — минимум OWASP Password Storage Cheat Sheet (8 декабря 2026; до этого N=2^14).
+ * Одна проверка: 128 МБ памяти, ~0,5 с на сервере. Старые хеши (N=2^14) работают и тихо перехешируются при входе.
+ * Одновременно считается не больше SCRYPT_SLOTS хешей: поток входов с разных адресов не съест память сервера (2 ГБ),
+ * остальные ждут в очереди. Тот же формат и параметры — в scripts/admin.mjs.
+ */
+const N = 2 ** 17, R = 8, P = 1, KEYLEN = 64;
+const MAXMEM = 256 * 1024 * 1024;
+const SCRYPT_SLOTS = 2;
+
+let busy = 0;
+const waiting: (() => void)[] = [];
+async function slot<T>(fn: () => Promise<T>): Promise<T> {
+  if (busy >= SCRYPT_SLOTS) await new Promise<void>((go) => waiting.push(go));
+  busy++;
+  try {
+    return await fn();
+  } finally {
+    busy--;
+    waiting.shift()?.();
+  }
+}
 
 function scrypt(password: string, salt: Buffer, n = N, r = R, p = P): Promise<Buffer> {
-  return new Promise((resolve, reject) =>
-    scryptCb(password.normalize("NFKC"), salt, KEYLEN, { N: n, r, p, maxmem: 64 * 1024 * 1024 }, (err, key) =>
-      err ? reject(err) : resolve(key),
-    ),
+  return slot(
+    () =>
+      new Promise<Buffer>((resolve, reject) =>
+        scryptCb(password.normalize("NFKC"), salt, KEYLEN, { N: n, r, p, maxmem: MAXMEM }, (err, key) =>
+          err ? reject(err) : resolve(key),
+        ),
+      ),
   );
+}
+
+/** Хеш сделан со старыми (слабее нынешних) параметрами — перехешировать при входе. */
+function weakHash(stored: string): boolean {
+  const [, n, r, p] = stored.split("$");
+  return Number(n) < N || Number(r) !== R || Number(p) !== P;
 }
 
 export async function hashPassword(password: string): Promise<string> {
@@ -55,6 +85,8 @@ export async function verifyPassword(password: string, stored: string): Promise<
   const parts = stored.split("$");
   if (parts.length !== 6 || parts[0] !== "scrypt") return false;
   const [, n, r, p, salt, hash] = parts;
+  // Параметры берутся из базы: не больше нынешних, чтобы испорченная запись не заняла всю память.
+  if (!(Number(n) <= N && Number(r) <= R && Number(p) <= P && Number(n) >= 2)) return false;
   const expected = Buffer.from(hash, "base64");
   const key = await scrypt(password, Buffer.from(salt, "base64"), Number(n), Number(r), Number(p));
   return key.length === expected.length && timingSafeEqual(key, expected);
@@ -115,9 +147,13 @@ export async function checkLogin(kind: Kind, request: Request, rawLogin: unknown
 
   const table = kind === "admin" ? "admins" : "clients";
   const user = login ? d.prepare(`SELECT id, pass_hash FROM ${table} WHERE login = ?`).get(login) : undefined;
+  const stored = user ? String(user.pass_hash) : "";
   const valid = user
-    ? await verifyPassword(password, String(user.pass_hash))
+    ? await verifyPassword(password, stored)
     : (await verifyPassword(password, await getDummy()), false);
+  // Старый хеш проверяется в 8 раз быстрее: при ошибке добираем время пустышкой, чтобы скорость ответа
+  // не выдавала, что такой логин есть (пока все не войдут хотя бы раз и хеши не обновятся).
+  if (user && !valid && weakHash(stored)) await verifyPassword(password, await getDummy());
 
   if (!valid || !password) {
     const ins = d.prepare("INSERT INTO login_attempts (key, at) VALUES (?, ?)");
@@ -127,6 +163,8 @@ export async function checkLogin(kind: Kind, request: Request, rawLogin: unknown
     return { ok: false, error: "bad_credentials" };
   }
   d.prepare("DELETE FROM login_attempts WHERE key = ?").run(keys[0].key);
+  // Пароль верный, а хеш старый — тихо перехешируем с нынешними параметрами (таблица — admins или clients).
+  if (weakHash(stored)) d.prepare(`UPDATE ${table} SET pass_hash = ? WHERE id = ?`).run(await hashPassword(password), Number(user!.id));
   return { ok: true, userId: Number(user!.id) };
 }
 

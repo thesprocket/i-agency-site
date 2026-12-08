@@ -35,8 +35,9 @@ function password(len = 16) {
 }
 function hash(pw) {
   const salt = randomBytes(16);
-  const key = scryptSync(pw.normalize("NFKC"), salt, 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
-  return `scrypt$16384$8$1$${salt.toString("base64")}$${key.toString("base64")}`;
+  // N=2^17 — как в auth.ts (OWASP, 8 декабря 2026); 128 МБ памяти на хеш.
+  const key = scryptSync(pw.normalize("NFKC"), salt, 64, { N: 131072, r: 8, p: 1, maxmem: 256 * 1024 * 1024 });
+  return `scrypt$131072$8$1$${salt.toString("base64")}$${key.toString("base64")}`;
 }
 
 /** Спросить пароль в терминале так, чтобы он не показывался на экране. */
