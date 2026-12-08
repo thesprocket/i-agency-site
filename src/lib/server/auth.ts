@@ -20,8 +20,19 @@ export { clientIp };
 
 export type Kind = "admin" | "client";
 
-const COOKIE: Record<Kind, string> = { admin: "ia_admin", client: "ia_client" };
+/*
+ * Префикс __Host- (8 декабря 2026, docs/security-plan-2026-12-08.md, п. 2.2): браузер примет такую cookie только с Secure,
+ * Path=/ и без Domain — подложить её с поддомена или по HTTP нельзя. Работает только по HTTPS, поэтому в режиме разработки
+ * (http://localhost) имена прежние. Ставить и стирать — только через setSessionCookie: у стирания тоже должен быть Secure.
+ */
+const SECURE = process.env.NODE_ENV === "production";
+const PREFIX = SECURE ? "__Host-" : "";
+const COOKIE: Record<Kind, string> = { admin: `${PREFIX}ia_admin`, client: `${PREFIX}ia_client` };
 const TTL: Record<Kind, number> = { admin: 7 * 24 * 3600_000, client: 30 * 24 * 3600_000 };
+
+async function setSessionCookie(kind: Kind, token: string, maxAgeSec: number) {
+  (await cookies()).set(COOKIE[kind], token, { httpOnly: true, sameSite: "lax", secure: SECURE, path: "/", maxAge: maxAgeSec });
+}
 
 // ───────── пароли ─────────
 const N = 16384, R = 8, P = 1, KEYLEN = 64;
@@ -144,13 +155,7 @@ export async function startSession(kind: Kind, userId: number, stage: "full" | "
   db().prepare("INSERT INTO sessions (token_hash, kind, user_id, created_at, expires_at, stage) VALUES (?, ?, ?, ?, ?, ?)").run(
     sha(token), kind, userId, t, t + ttl, stage,
   );
-  (await cookies()).set(COOKIE[kind], token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: ttl / 1000,
-  });
+  await setSessionCookie(kind, token, ttl / 1000);
 }
 const SETUP_TTL = 30 * 60_000;
 
@@ -158,7 +163,8 @@ export async function endSession(kind: Kind) {
   const jar = await cookies();
   const token = jar.get(COOKIE[kind])?.value;
   if (token) db().prepare("DELETE FROM sessions WHERE token_hash = ?").run(sha(token));
-  jar.delete(COOKIE[kind]);
+  // Не jar.delete(): он стирает без Secure, а cookie __Host- браузер без Secure не заменит.
+  if (token) await setSessionCookie(kind, "", 0);
 }
 
 /** Сессия текущего запроса: id пользователя и стадия, или null. Проверяется на сервере при каждом запросе. */
@@ -195,14 +201,7 @@ export async function promoteAdminSession(tokenHash: string) {
   const t = now();
   db().prepare("UPDATE sessions SET stage = 'full', expires_at = ? WHERE token_hash = ?").run(t + TTL.admin, tokenHash);
   const token = (await cookies()).get(COOKIE.admin)?.value;
-  if (token)
-    (await cookies()).set(COOKIE.admin, token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: TTL.admin / 1000,
-    });
+  if (token) await setSessionCookie("admin", token, TTL.admin / 1000);
 }
 
 /** Завершить все сессии пользователя (например, после смены пароля клиента). */

@@ -1,0 +1,49 @@
+# Сайт I-agency: HTTPS выдаётся и продлевается автоматически (Let's Encrypt, запасной — ZeroSSL; CAA в DNS разрешает оба).
+# Защита (8 декабря 2026, docs/security-plan-2026-12-08.md, п. 2.1). Заголовки безопасности ставит сам сайт (next.config.ts),
+# здесь их не дублируем. Проверка перед применением: caddy validate --config /etc/caddy/Caddyfile
+{
+	servers {
+		# Медленные клиенты не держат соединения бесконечно (атака slowloris)
+		timeouts {
+			read_header 10s
+			read_body 30s
+			idle 2m
+		}
+	}
+}
+
+i-agency-web.ru {
+	# Только TLS 1.2 и 1.3 (у Caddy и так по умолчанию — явно, чтобы не потерять при правках)
+	tls {
+		protocols tls1.2 tls1.3
+	}
+
+	# Тело запроса: API сайта принимают максимум 64 КБ; больше 1 МБ до Node не дойдёт
+	request_body {
+		max_size 1MB
+	}
+
+	# Сканеры ищут WordPress, .env, .git, phpMyAdmin — отвечаем сразу, не нагружая сайт
+	@junk path /wp-admin* /wp-login.php /wp-content/* /wp-includes/* /xmlrpc.php /.env* /.git* /.svn* /.DS_Store /phpmyadmin* /pma* /vendor/* /cgi-bin/* *.php
+	respond @junk 404 {
+		close
+	}
+
+	# Только методы, которые сайт использует
+	@badmethod not method GET HEAD POST OPTIONS
+	respond @badmethod 405
+
+	reverse_proxy 127.0.0.1:3000 {
+		header_down -Via
+	}
+
+	header {
+		-Server
+		-Via
+	}
+	encode zstd gzip
+}
+
+www.i-agency-web.ru {
+	redir https://i-agency-web.ru{uri} permanent
+}
