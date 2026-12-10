@@ -204,6 +204,42 @@ export const MIGRATIONS = [
   );
   CREATE INDEX admin_recovery_admin ON admin_recovery(admin_id);
   `,
+  // 6 — отзывы клиентов (10 декабря 2026, docs/portal.md). Один отзыв на проект (у клиента ровно один проект).
+  // author — подпись на сайте: название проекта, без имён (решение руководителя: персональные данные не собираем).
+  // status: pending — на модерации, published — опубликован, rejected — отклонён (причина в reject_reason).
+  // status_seen = 0 — модерация сменила статус, а клиент ещё не видел (отметка в кабинете).
+  // review_photos.review_id = NULL — фото загружено, но отзыв ещё не отправлен; такие удаляются через сутки.
+  `
+  CREATE TABLE reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+    project_id INTEGER NOT NULL UNIQUE REFERENCES projects(id) ON DELETE CASCADE,
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    text TEXT NOT NULL,
+    author TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'published', 'rejected')),
+    reject_reason TEXT,
+    company_reply TEXT,
+    status_seen INTEGER NOT NULL DEFAULT 1,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    published_at INTEGER
+  );
+  CREATE INDEX reviews_public ON reviews(status, published_at);
+  CREATE TABLE review_photos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    review_id INTEGER REFERENCES reviews(id) ON DELETE CASCADE,
+    client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+    file TEXT NOT NULL UNIQUE,
+    thumb TEXT NOT NULL UNIQUE,
+    width INTEGER NOT NULL,
+    height INTEGER NOT NULL,
+    pos INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX review_photos_review ON review_photos(review_id, pos);
+  CREATE INDEX review_photos_client ON review_photos(client_id, review_id);
+  `,
 ];
 
 /** Применить недостающие миграции. db — DatabaseSync из node:sqlite. */

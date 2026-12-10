@@ -6,7 +6,8 @@
 		# Медленные клиенты не держат соединения бесконечно (атака slowloris)
 		timeouts {
 			read_header 10s
-			read_body 30s
+			# 60 с: фото к отзыву до 10 МБ с телефона (обычно браузер сам уменьшает его до 1–2 МБ)
+			read_body 60s
 			idle 2m
 		}
 	}
@@ -18,8 +19,14 @@ i-agency-web.ru {
 		protocols tls1.2 tls1.3
 	}
 
-	# Тело запроса: API сайта принимают максимум 64 КБ; больше 1 МБ до Node не дойдёт
-	request_body {
+	# Тело запроса: API сайта принимают максимум 64 КБ; больше 1 МБ до Node не дойдёт.
+	# Исключение — загрузка фото к отзыву (10 декабря 2026): до 10 МБ, размер, тип и права проверяет сам сайт.
+	@upload path /api/cabinet/reviews/photo
+	request_body @upload {
+		max_size 11MB
+	}
+	@notupload not path /api/cabinet/reviews/photo
+	request_body @notupload {
 		max_size 1MB
 	}
 

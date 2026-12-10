@@ -6,6 +6,7 @@ import { RecoveryModal, TwoFactorSetup } from "./TwoFactor";
 import ProjectBoard from "./ProjectBoard";
 import Analytics from "./Analytics";
 import HostingAdmin from "./HostingAdmin";
+import ReviewsAdmin from "./ReviewsAdmin";
 import { setAuthHint } from "@/lib/authHint";
 import { SITE_URL } from "@/lib/site";
 import { api, fmtDate, fmtDateTime, fmtPct, type BriefItem, type ProjectListItem, type ProjectView } from "@/lib/portal";
@@ -76,6 +77,7 @@ export default function AdminApp() {
   const params = new URLSearchParams(hash.replace(/^#/, ""));
   const projectId = Number(params.get("p"));
   const hosting = params.has("hosting");
+  const reviews = params.has("reviews");
 
   return (
     <>
@@ -84,7 +86,7 @@ export default function AdminApp() {
           Панель администратора / {me}
         </p>
         <div className="flex flex-wrap gap-2">
-          {(projectId > 0 || hosting) && (
+          {(projectId > 0 || hosting || reviews) && (
             <button type="button" className="btn-sm" onClick={() => go("")}>
               ← Все брифы и проекты
             </button>
@@ -92,6 +94,11 @@ export default function AdminApp() {
           {!hosting && (
             <button type="button" className="btn-sm" onClick={() => go("hosting")}>
               Хостинг клиентов
+            </button>
+          )}
+          {!reviews && (
+            <button type="button" className="btn-sm" onClick={() => go("reviews")}>
+              Отзывы
             </button>
           )}
           <button type="button" className="btn-sm" onClick={() => setRecovery(true)}>
@@ -106,6 +113,8 @@ export default function AdminApp() {
 
       {hosting ? (
         <HostingAdmin onAuthLost={authLost} />
+      ) : reviews ? (
+        <ReviewsAdmin onAuthLost={authLost} />
       ) : projectId > 0 ? (
         <ProjectScreen key={projectId} id={projectId} onCreds={setCreds} onAuthLost={authLost} />
       ) : (
@@ -256,6 +265,11 @@ const ACTION_NAMES: Record<string, string> = {
   hostingConfirm: "Хостинг: подтвердил логин клиента",
   hostingReject: "Хостинг: отклонил логин клиента",
   hostingHandle: "Хостинг: отметил обработанным",
+  reviewApprove: "Отзыв: опубликовал",
+  reviewReject: "Отзыв: отклонил",
+  reviewReply: "Отзыв: ответ компании",
+  reviewAuthor: "Отзыв: изменил подпись",
+  reviewDelete: "Отзыв: удалил",
 };
 
 /** Журнал действий админов: последние 50 записей. */

@@ -66,9 +66,14 @@ export class BodyError extends Error {
 
 /** Тело запроса текстом, не больше max байт: длинное тело не читается в память целиком. */
 export async function readBody(request: Request, max: number): Promise<string> {
+  return (await readBytes(request, max)).toString("utf8");
+}
+
+/** Тело запроса байтами (загрузка файла), не больше max байт. */
+export async function readBytes(request: Request, max: number): Promise<Buffer> {
   const declared = Number(request.headers.get("content-length"));
   if (declared > max) throw new BodyError(413);
-  if (!request.body) return "";
+  if (!request.body) return Buffer.alloc(0);
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -82,7 +87,7 @@ export async function readBody(request: Request, max: number): Promise<string> {
     }
     chunks.push(value);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  return Buffer.concat(chunks);
 }
 
 /** JSON-объект из тела с лимитом размера. requireJsonType — требовать Content-Type: application/json. */

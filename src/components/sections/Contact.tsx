@@ -15,7 +15,7 @@ export default function Contact() {
       </div>
       <div className="contact-text relative z-10 flex max-w-[680px] flex-col items-start text-left">
         <p className="reveal font-mono mb-6 text-[12px] uppercase tracking-[0.14em] text-[var(--label)]">
-          04 / Контакты
+          05 / Контакты
         </p>
         <h1 className="reveal font-display text-[clamp(36px,6vw,96px)] font-medium leading-[0.98] tracking-[-0.04em]">
           Обсудим

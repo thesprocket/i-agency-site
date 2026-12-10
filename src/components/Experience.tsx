@@ -12,6 +12,7 @@ import Header from "@/components/Header";
 import LogoMark from "@/components/LogoMark";
 import { useWebGL } from "@/components/three/WebGLGuard";
 import StageDiag from "@/components/three/StageDiag";
+import HomeReviews from "@/components/reviews/HomeReviews";
 
 const SEEN_KEY = "ia-intro-seen";
 
@@ -212,6 +213,8 @@ export default function Experience() {
           </div>
         </section>
 
+        {/* Последние отзывы — только после интро; пока опубликованных отзывов нет, блока нет. */}
+        {done && <HomeReviews />}
       </main>
     </div>
   );

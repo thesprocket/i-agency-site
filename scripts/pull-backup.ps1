@@ -68,6 +68,21 @@ try {
     Write-Log "скачано: $file ($kb КБ), проверка: $check"
   }
 
+  # Фото к отзывам (data/uploads, с 10 декабря 2026): полная копия папки, без истории. Удалённые на сайте фото
+  # исчезают и здесь — копия всегда совпадает с сервером. Сначала в uploads.part, потом подменяем.
+  & ssh -o BatchMode=yes -o ConnectTimeout=20 $Server "test -d /srv/i-agency/data/uploads"
+  if ($LASTEXITCODE -eq 0) {
+    $up = Join-Path $Dst "uploads"
+    $upPart = "$up.part"
+    if (Test-Path $upPart) { Remove-Item $upPart -Recurse -Force }
+    & scp -q -r -o BatchMode=yes -o ConnectTimeout=20 "${Server}:/srv/i-agency/data/uploads" $upPart
+    if ($LASTEXITCODE -ne 0) { Remove-Item $upPart -Recurse -Force -ErrorAction SilentlyContinue; throw "не удалось скачать фото отзывов (scp, код $LASTEXITCODE)" }
+    if (Test-Path $up) { Remove-Item $up -Recurse -Force }
+    Move-Item $upPart $up
+    $n = (Get-ChildItem $up -Recurse -File | Measure-Object).Count
+    Write-Log "фото отзывов: $n файлов"
+  }
+
   # Свежесть: в имени — время копии по UTC. Старше 26 часов — ночная копия на сервере не сделалась.
   $stamp = [datetime]::ParseExact(($file -replace '^iagency-|\.db$', ''), "yyyy-MM-dd'T'HH-mm-ss", $null)
   $age = ((Get-Date).ToUniversalTime() - $stamp).TotalHours

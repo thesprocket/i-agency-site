@@ -26,7 +26,7 @@ const req = (path, { method = "GET", body, headers = {}, redirect = "manual" } =
 const post = (path, body, { from = origin, type = "application/json", headers = {} } = {}) =>
   req(path, {
     method: "POST",
-    body: typeof body === "string" ? body : JSON.stringify(body),
+    body: typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body),
     headers: { "Content-Type": type, ...(from ? { Origin: from } : {}), ...headers },
   });
 const noStore = (r) => /no-store/i.test(r.headers.get("cache-control") || "");
@@ -53,19 +53,20 @@ for (const page of ["/", "/contact", "/admin", "/cabinet"]) {
 
 // ───────── 2. Без входа API закрыты ─────────
 const GETS = ["/api/admin/me", "/api/admin/briefs", "/api/admin/log", "/api/admin/analytics", "/api/admin/hosting",
-  "/api/admin/project?id=1", "/api/admin/2fa", "/api/cabinet/me", "/api/cabinet/analytics"];
+  "/api/admin/project?id=1", "/api/admin/2fa", "/api/cabinet/me", "/api/cabinet/analytics",
+  "/api/admin/reviews", "/api/cabinet/reviews"];
 for (const p of GETS) {
   const r = await req(p);
   check(`GET ${p} без входа → 401, no-store`, r.status === 401 && noStore(r), `${r.status} ${r.headers.get("cache-control")}`);
 }
-for (const p of ["/api/admin/hosting", "/api/admin/project", "/api/admin/2fa"]) {
+for (const p of ["/api/admin/hosting", "/api/admin/project", "/api/admin/2fa", "/api/admin/reviews", "/api/cabinet/reviews", "/api/cabinet/reviews/photo"]) {
   const r = await post(p, { action: "start" });
   check(`POST ${p} без входа → 401`, r.status === 401, String(r.status));
 }
 
 // ───────── 3. Подделка запросов с чужого сайта (CSRF) ─────────
 const POSTS = ["/api/admin/login", "/api/cabinet/login", "/api/admin/logout", "/api/cabinet/logout", "/api/admin/2fa",
-  "/api/admin/hosting", "/api/admin/project", "/api/lead"];
+  "/api/admin/hosting", "/api/admin/project", "/api/lead", "/api/admin/reviews", "/api/cabinet/reviews", "/api/cabinet/reviews/photo"];
 for (const p of POSTS) {
   const r = await post(p, {}, { from: EVIL });
   check(`POST ${p} с чужого Origin → 403`, r.status === 403, String(r.status));
@@ -98,6 +99,18 @@ if (live) {
   check("вход: тело больше 4 КБ → 413", r.status === 413, String(r.status));
 }
 
+// ───────── 5. Отзывы: публичный список без лишних данных, фото не отдаются по чужим путям ─────────
+{
+  let r = await req("/api/reviews?limit=50");
+  const body = await r.json().catch(() => ({}));
+  check("GET /api/reviews → 200, только опубликованные поля (без логинов и статусов)",
+    r.status === 200 && Array.isArray(body.items) && !/"(clientLogin|status|rejectReason|login)"/.test(JSON.stringify(body)), String(r.status));
+  for (const p of ["/api/reviews/photo/..%2F..%2Fiagency.db", "/api/reviews/photo/test.webp", "/api/reviews/photo/" + "a".repeat(32) + ".webp"]) {
+    r = await req(p);
+    check(`фото: ${p.slice(19, 40)}… без доступа → 404`, r.status === 404, String(r.status));
+  }
+}
+
 // ───────── 5. Вход ─────────
 {
   const login = "sec-check-" + Math.random().toString(36).slice(2, 8);
@@ -128,6 +141,10 @@ if (live) {
   }
   r = await post("/api/lead", "a".repeat(2 * 1024 * 1024));
   check("тело 2 МБ → 413 (Caddy)", r.status === 413, String(r.status));
+  r = await post("/api/cabinet/reviews/photo", Buffer.alloc(12 * 1024 * 1024), { type: "image/jpeg" });
+  check("фото 12 МБ → 413 (Caddy)", r.status === 413, String(r.status));
+  r = await post("/api/cabinet/reviews/photo", Buffer.alloc(2 * 1024 * 1024), { type: "image/jpeg" });
+  check("фото 2 МБ доходит до сайта (без входа → 401)", r.status === 401, String(r.status));
   r = await req("/t.js");
   check("трекер t.js открыт для чужих сайтов (CORS *)", r.status === 200 && r.headers.get("access-control-allow-origin") === "*", String(r.status));
 }

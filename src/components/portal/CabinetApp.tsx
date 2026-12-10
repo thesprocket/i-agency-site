@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import LoginForm from "./LoginForm";
 import ProjectBoard from "./ProjectBoard";
 import Analytics from "./Analytics";
+import MyReviews from "./MyReviews";
 import { TELEGRAM } from "@/lib/content";
 import { setAuthHint } from "@/lib/authHint";
 import { api, fmtDate, type ProjectView } from "@/lib/portal";
@@ -12,6 +13,7 @@ import { api, fmtDate, type ProjectView } from "@/lib/portal";
 /**
  * Кабинет клиента. Всё только для чтения, данные отдаёт сервер после проверки сессии.
  * Пока сайт в работе — этапы, прогресс и требования; после сдачи — аналитика сайта.
+ * После сдачи две вкладки: «Статистика» и «Мои отзывы» (отзыв о проекте, модерация — docs/portal.md).
  * Блока «Хостинг» в кабинете нет (убран по решению руководителя 7 декабря 2026): учёт хостинга — только в панели администратора.
  */
 export default function CabinetApp() {
@@ -82,11 +84,9 @@ export default function CabinetApp() {
         <>
           <p className="muted mt-4 max-w-[60ch] text-[15px] leading-relaxed">
             Сайт сдан {project.deliveredAt ? fmtDate(project.deliveredAt).replace(/\s*г\.$/, "") : ""}
-            {project.siteUrl ? ` · ${project.siteUrl}` : ""}. Здесь — статистика посещений вашего сайта.
+            {project.siteUrl ? ` · ${project.siteUrl}` : ""}. Здесь — статистика посещений вашего сайта и ваш отзыв о работе.
           </p>
-          <div className="mt-10">
-            <Analytics endpoint="/api/cabinet/analytics" />
-          </div>
+          <DeliveredTabs onAuthLost={() => (setAuthHint("client", false), setState(null))} />
         </>
       ) : (
         <>
@@ -102,6 +102,42 @@ export default function CabinetApp() {
           </div>
         </>
       )}
+    </>
+  );
+}
+
+/** Вкладки кабинета после сдачи. Точка у «Мои отзывы» — модерация сменила статус отзыва, а клиент ещё не видел. */
+function DeliveredTabs({ onAuthLost }: { onAuthLost: () => void }) {
+  const [tab, setTab] = useState<"stats" | "reviews">(() => (typeof window !== "undefined" && window.location.hash === "#reviews" ? "reviews" : "stats"));
+  const [changed, setChanged] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    api<{ review: { statusChanged: boolean } | null }>("/api/cabinet/reviews")
+      .then((r) => alive && setChanged(Boolean(r.review?.statusChanged)))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const pick = (t: "stats" | "reviews") => {
+    setTab(t);
+    if (t === "reviews") setChanged(false);
+    history.replaceState(null, "", t === "reviews" ? "#reviews" : location.pathname);
+  };
+  return (
+    <>
+      <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Разделы кабинета">
+        <button type="button" role="tab" aria-selected={tab === "stats"} className={`btn-sm ${tab === "stats" ? "is-on" : ""}`} onClick={() => pick("stats")}>
+          Статистика
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "reviews"} className={`btn-sm ${tab === "reviews" ? "is-on" : ""}`} onClick={() => pick("reviews")}>
+          Мои отзывы
+          {changed && tab !== "reviews" && <span className="tab-dot" aria-label="статус изменился" />}
+        </button>
+      </div>
+      <div className="mt-10" role="tabpanel">
+        {tab === "stats" ? <Analytics endpoint="/api/cabinet/analytics" /> : <MyReviews onAuthLost={onAuthLost} />}
+      </div>
     </>
   );
 }
