@@ -24,7 +24,7 @@ from app.services import catalog, media  # noqa: E402
 app = create_app({
     "TESTING": True, "DATA_DIR": DATA, "CACHE_DIR": DATA / "cache", "BOT_TOKEN": "", "OWNER_CHAT_ID": "",
     "ADMIN_KEY": "", "SECRET_KEY": "demo-build", "TELEGRAM_DRY_RUN": True, "BEHIND_PROXY": False, "OWNER_TELEGRAM": False,
-    "SITE_DESIGN": "fog", "SITE_URL": "", "PUBLIC_URL": "", "ANALYTICS_KEY": "",
+    "SITE_DESIGN": "drop", "SITE_URL": "", "PUBLIC_URL": "", "ANALYTICS_KEY": "",
     "MAIL_HOST": "", "MAIL_USER": "", "OWNER_EMAIL": "", "PAY_PROVIDER": "",
 })
 

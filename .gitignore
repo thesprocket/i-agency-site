@@ -49,3 +49,6 @@ next-env.d.ts
 
 # промо-ролик: в нём чужой трек, в git не кладём (выкладка — docs/deploy.md); обложку храним
 /public/media/*.mp4
+
+# видео первого экрана демо DASEIN (выкладываются на сервер отдельно, docs/deploy.md)
+/public/cases/dazein/static/video/

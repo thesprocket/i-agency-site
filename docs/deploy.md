@@ -67,6 +67,14 @@ scp public/media/promo-4k.mp4 public/media/promo-fallback-1080.mp4 root@62.217.1
 Обложка `public/media/promo-poster.png` лежит в git и приедет сама. Если видео на сервере нет, карточка покажет обложку, но ролик не запустится.
 Перед публикацией ролика нужна лицензия на трек «VEKI VEKI» (коммерческое использование).
 
+### Видео в демо DASEIN (11 декабря 2026)
+Первый экран демо DASEIN — шесть роликов (12 файлов, 21 МБ) в `public/cases/dazein/static/video`. В git их нет (`.gitignore`), порядок тот же: **сначала залить видео, потом обычная команда обновления**.
+```
+ssh root@62.217.182.48 "mkdir -p /srv/i-agency/public/cases/dazein/static/video"
+scp public/cases/dazein/static/video/*.mp4 root@62.217.182.48:/srv/i-agency/public/cases/dazein/static/video/
+```
+Без видео на сервере первый экран демо будет чёрным с надписью DASEIN.
+
 ## Полезные команды на сервере
 ```
 systemctl status i-agency            # работает ли сайт

@@ -20,7 +20,7 @@
     t._h = setTimeout(function () { t.style.opacity = "0"; }, 3200);
   }
 
-  /* Раньше fog.js (он уважает defaultPrevented): форма никуда не уходит. */
+  /* Раньше drop.js (он уважает defaultPrevented): форма никуда не уходит. */
   document.addEventListener("submit", function (e) {
     var f = e.target;
     if (!f || !f.getAttribute) return;

@@ -10,16 +10,17 @@ py -3.13 -m venv <папка>\venv
 ```
 
 ## DASEIN (`public/cases/dazein`)
-Исходник — Flask-проект `dasein_site`. Копия собирается в дизайне `fog`, в базу кладутся два настоящих товара; фото берутся из прежней копии (`public/cases/dazein/img`), поэтому перед сборкой прежнюю копию не удалять.
+Исходник — Flask-проект `dasein_site` (с 11 декабря 2026 — дизайн `drop`: видео на первом экране, шрифты Oswald и Manrope, один скрипт `drop.js`). В базу кладутся два настоящих товара; фото берутся из прежней копии (`public/cases/dazein/img`), поэтому перед сборкой прежнюю копию не удалять.
 
 ```
-# 1. шрифт Manrope (один раз): сохранить CSS Google Fonts как <шрифты>\google.css (запрос с User-Agent браузера), создать <шрифты>\fonts
+# 1. шрифты Oswald и Manrope (один раз): сохранить CSS Google Fonts (адрес — из templates/drop/base.html, запрос с User-Agent браузера) как <шрифты>\google.css, создать <шрифты>\fonts
 node tools/cases/fonts.mjs <шрифты>
 # 2. сборка: исходник, прежняя копия, новая папка, пустая папка для временной базы, папка шрифтов
 python -X utf8 tools/cases/build_dazein.py <dasein_site> public/cases/dazein <новая копия> <временная база> <шрифты>
 ```
 
 Корзина, избранное, поиск, промокоды и заказ в копии отключены (`dazein-demo.js` → `static/js/demo.js`). Скрипт Telegram Mini App и разметка для поисковиков убраны.
+**Видео первого экрана (`static/video`, 12 файлов, 21 МБ) в git не хранятся** — после сборки и при выкладке копируются на сервер отдельно (`docs/deploy.md`).
 
 ## Clutch Time (`public/cases/clutch-time`)
 Исходник — Flask-проект `servers-private-web`. В архиве обновления не было модулей статистики сервера, жалоб и магазина моделей — вместо них `stubs/`. Сайт запускается с `DEMO_MODE=1`: разделы заполняются примерами из его же `demo_data.py`, ответы `/api/*` сохраняются в `static/js/demo-api.js` (шаблон — `clutch-demo-api.js`). Документы, иконки, манифест и монета берутся из прежней копии; превью модели — файл `static/models/kowalski_new.gif`, его нужно положить в `static/models` исходника.

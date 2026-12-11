@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DASEIN</title>
-<meta name="theme-color" content="#E3E3E0" data-light="#E3E3E0" data-dark="#111111">
+<meta name="theme-color" content="#F1F1EE" data-light="#F1F1EE" data-dark="#0A0A0A">
 <meta name="description" content="DASEIN: Nike, Carhartt WIP, Stüssy">
 
 <meta property="og:site_name" content="DASEIN">
@@ -19,16 +19,16 @@
 <meta name="twitter:title" content="DASEIN">
 <meta name="twitter:description" content="Оригинальные вещи Nike, Carhartt WIP, Stüssy и услуги байера: найдём и выкупим нужную пару.">
 <link rel="stylesheet" href="/cases/dazein/static/css/fonts.css">
-<link rel="stylesheet" href="/cases/dazein/static/css/fog.css">
+<link rel="stylesheet" href="/cases/dazein/static/css/drop.css">
 <script>
 /* До первой отрисовки: 1) вступление на главной — один раз за визит;
-   2) если сюда пришли через чёрную заливку (fog.js), страница открывается из-под чёрного слоя. */
+   2) если сюда пришли через чёрную заливку (drop.js), страница открывается из-под чёрного слоя. */
 (function () {
-  try { var th = localStorage.getItem("fog-theme"); if (th === "dark") document.documentElement.setAttribute("data-theme", th); } catch (e) {}
+  try { var th = localStorage.getItem("drop-theme"); if (th === "dark") document.documentElement.setAttribute("data-theme", th); } catch (e) {}
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   try {
-    if (sessionStorage.getItem("fog-wipe")) { sessionStorage.removeItem("fog-wipe"); document.documentElement.classList.add("wipe-in"); }
-    if ((location.pathname === "/cases/dazein/index.html" || location.pathname === "/cases/dazein/") && !sessionStorage.getItem("fog-intro")) { sessionStorage.setItem("fog-intro", "1"); document.documentElement.classList.add("intro-on"); }
+    if (sessionStorage.getItem("drop-wipe")) { sessionStorage.removeItem("drop-wipe"); document.documentElement.classList.add("wipe-in"); }
+    if ((location.pathname === "/cases/dazein/index.html" || location.pathname === "/cases/dazein/") && !sessionStorage.getItem("drop-intro")) { sessionStorage.setItem("drop-intro", "1"); document.documentElement.classList.add("intro-on"); }
   } catch (e) {}
 })();
 </script>
@@ -125,20 +125,75 @@
 <div class="intro" aria-hidden="true"><span style="--i:0">D</span><span style="--i:1">A</span><span style="--i:2">S</span><span style="--i:3">E</span><span style="--i:4">I</span><span style="--i:5">N</span></div>
 
 <section class="hero">
-  <canvas class="hero-fx" aria-hidden="true"></canvas>
-  
-  <canvas class="hero-fl" aria-hidden="true"></canvas>
+  <div class="show" aria-hidden="true">
+    
+    <div class="shot s-city on" data-cut="up">
+      <video muted playsinline autoplay loop preload="auto">
+        <source media="(max-width: 860px)" src="/cases/dazein/static/video/city-m.mp4" type="video/mp4">
+        <source src="/cases/dazein/static/video/city.mp4" type="video/mp4">
+      </video>
+    </div>
+    
+    <div class="shot s-steps" data-cut="up">
+      <video muted playsinline preload="none">
+        <source media="(max-width: 860px)" src="/cases/dazein/static/video/steps-m.mp4" type="video/mp4">
+        <source src="/cases/dazein/static/video/steps.mp4" type="video/mp4">
+      </video>
+    </div>
+    
+    <div class="shot s-wall" data-cut="cut">
+      <video muted playsinline preload="none">
+        <source media="(max-width: 860px)" src="/cases/dazein/static/video/wall-m.mp4" type="video/mp4">
+        <source src="/cases/dazein/static/video/wall.mp4" type="video/mp4">
+      </video>
+    </div>
+    
+    <div class="shot s-laces" data-cut="side">
+      <video muted playsinline preload="none">
+        <source media="(max-width: 860px)" src="/cases/dazein/static/video/laces-m.mp4" type="video/mp4">
+        <source src="/cases/dazein/static/video/laces.mp4" type="video/mp4">
+      </video>
+    </div>
+    
+    <div class="shot s-cap" data-cut="cut">
+      <video muted playsinline preload="none">
+        <source media="(max-width: 860px)" src="/cases/dazein/static/video/cap-m.mp4" type="video/mp4">
+        <source src="/cases/dazein/static/video/cap.mp4" type="video/mp4">
+      </video>
+    </div>
+    
+    <div class="shot s-phone" data-cut="side">
+      <video muted playsinline preload="none">
+        <source media="(max-width: 860px)" src="/cases/dazein/static/video/phone-m.mp4" type="video/mp4">
+        <source src="/cases/dazein/static/video/phone.mp4" type="video/mp4">
+      </video>
+    </div>
+    
+  </div>
   <div class="hero-t">
+    <p class="hero-k"><span class="st">В наличии</span>и под заказ</p>
     <h1 class="hero-h">DASEIN</h1>
+    <div class="hero-a">
+      <a class="btn volt" href="/cases/dazein/catalog.html">Смотреть каталог</a>
+      <a class="btn line" href="https://t.me/dasein_store_bot?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B0%20%D0%B1%D0%B0%D0%B9%D0%B5%D1%80%D0%B0%3A%20%D0%BD%D0%B0%D0%B9%D1%82%D0%B8%20%D0%B8%20%D0%B2%D1%8B%D0%BA%D1%83%D0%BF%D0%B8%D1%82%D1%8C%20%D0%BE%D1%80%D0%B8%D0%B3%D0%B8%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%83%D1%8E%20%D0%B2%D0%B5%D1%89%D1%8C.%0A%0A%D0%91%D1%80%D0%B5%D0%BD%D0%B4%20%D0%B8%20%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%3A%0A%D0%A0%D0%B0%D0%B7%D0%BC%D0%B5%D1%80%3A%0A%D0%91%D1%8E%D0%B4%D0%B6%D0%B5%D1%82%3A%0A%D0%9A%20%D0%BA%D0%B0%D0%BA%D0%BE%D0%BC%D1%83%20%D1%81%D1%80%D0%BE%D0%BA%D1%83%20%D0%BD%D1%83%D0%B6%D0%BD%D0%BE%3A%20" rel="noopener" data-ia="personal_order" data-ia-label="Главная">Заказать вещь</a>
+    </div>
+  </div>
+  <div class="show-ui" hidden>
+    <button type="button" class="show-seg" aria-label="Кадр 1 из 6"><i></i></button><button type="button" class="show-seg" aria-label="Кадр 2 из 6"><i></i></button><button type="button" class="show-seg" aria-label="Кадр 3 из 6"><i></i></button><button type="button" class="show-seg" aria-label="Кадр 4 из 6"><i></i></button><button type="button" class="show-seg" aria-label="Кадр 5 из 6"><i></i></button><button type="button" class="show-seg" aria-label="Кадр 6 из 6"><i></i></button>
+    <button type="button" class="show-pp" aria-label="Остановить видео"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pp-a" d="M8 5v14M16 5v14"/><path class="pp-b" d="M8 5l11 7-11 7z"/></svg></button>
   </div>
 </section>
 
-<section class="sec" id="new">
-  <div class="sec-h">
-    <h2>Новинки</h2>
-    <a class="more" href="/cases/dazein/catalog-new-1.html">Все новинки<span class="arr" aria-hidden="true"></span></a>
-  </div>
-  <div class="grid">
+<section class="lane" id="new">
+  <div class="lane-pin">
+    <div class="lane-h">
+      <h2>Дроп</h2>
+      <span class="lane-c" aria-hidden="true"><b class="lane-i">01</b> / 02</span>
+      <a class="more" href="/cases/dazein/catalog-new-1.html">Все новинки<span class="arr" aria-hidden="true"></span></a>
+    </div>
+    <div class="lane-track">
+      
+      <div class="lane-it"><span class="lane-n" aria-hidden="true">01</span>
 
 <article class="card">
   <a class="card-a" href="/cases/dazein/p/2.html">
@@ -161,7 +216,9 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg>
     </button>
   </form>
-</article>
+</article></div>
+      
+      <div class="lane-it"><span class="lane-n" aria-hidden="true">02</span>
 
 <article class="card">
   <a class="card-a" href="/cases/dazein/p/1.html">
@@ -184,16 +241,24 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg>
     </button>
   </form>
-</article>
-    
+</article></div>
+      
+      <a class="lane-end" href="/cases/dazein/catalog.html"><b>Весь каталог</b><span>В наличии и под заказ</span></a>
+    </div>
+    <div class="lane-bar" aria-hidden="true"><i></i></div>
   </div>
 </section>
 
 <section class="sec split">
   <a class="tile" href="/cases/dazein/catalog-avail-1.html">
     <span class="st">В наличии</span>
-    <b>Заберите сразу</b>
+    <b class="roll"><span data-t="Заберите сразу">Заберите сразу</span></b>
     <span class="tile-s">Вещи уже на складе — отправим после оплаты.</span>
+  </a>
+  <a class="tile dark" href="https://t.me/dasein_store_bot?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B0%20%D0%B1%D0%B0%D0%B9%D0%B5%D1%80%D0%B0%3A%20%D0%BD%D0%B0%D0%B9%D1%82%D0%B8%20%D0%B8%20%D0%B2%D1%8B%D0%BA%D1%83%D0%BF%D0%B8%D1%82%D1%8C%20%D0%BE%D1%80%D0%B8%D0%B3%D0%B8%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%83%D1%8E%20%D0%B2%D0%B5%D1%89%D1%8C.%0A%0A%D0%91%D1%80%D0%B5%D0%BD%D0%B4%20%D0%B8%20%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%3A%0A%D0%A0%D0%B0%D0%B7%D0%BC%D0%B5%D1%80%3A%0A%D0%91%D1%8E%D0%B4%D0%B6%D0%B5%D1%82%3A%0A%D0%9A%20%D0%BA%D0%B0%D0%BA%D0%BE%D0%BC%D1%83%20%D1%81%D1%80%D0%BE%D0%BA%D1%83%20%D0%BD%D1%83%D0%B6%D0%BD%D0%BE%3A%20" rel="noopener" data-ia="personal_order" data-ia-label="Плитка">
+    <span class="st st-o">Под заказ</span>
+    <b class="roll"><span data-t="Нет вашей пары? Выкупим">Нет вашей пары? Выкупим</span></b>
+    <span class="tile-s">Напишите менеджеру бренд, модель и размер — найдём оригинал и назовём цену.</span>
   </a>
 </section>
 
@@ -212,7 +277,7 @@
 </div>
 
 <footer class="ft">
-  <a class="logo ft-logo" href="/cases/dazein/index.html">DASEIN</a>
+  <a class="logo ft-logo" href="/cases/dazein/index.html" aria-label="DASEIN — на главную">DASEIN</a>
   <nav class="ft-nav">
     <a href="/cases/dazein/catalog.html">Все товары</a>
     <a href="/cases/dazein/catalog-avail-1.html">В наличии</a>
@@ -228,7 +293,7 @@
   <p class="ft-c">© DASEIN, 2026</p>
 </footer>
 
-<script src="/cases/dazein/static/js/fog.js" defer></script>
+<script src="/cases/dazein/static/js/drop.js" defer></script>
 
 </body>
 </html>

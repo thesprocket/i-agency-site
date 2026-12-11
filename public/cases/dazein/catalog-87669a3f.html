@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Новинки · DASEIN</title>
-<meta name="theme-color" content="#E3E3E0" data-light="#E3E3E0" data-dark="#111111">
+<meta name="theme-color" content="#F1F1EE" data-light="#F1F1EE" data-dark="#0A0A0A">
 <meta name="description" content="DASEIN: Nike, Carhartt WIP, Stüssy">
 
 <meta property="og:site_name" content="DASEIN">
@@ -19,16 +19,16 @@
 <meta name="twitter:title" content="DASEIN">
 <meta name="twitter:description" content="Оригинальные вещи Nike, Carhartt WIP, Stüssy и услуги байера: найдём и выкупим нужную пару.">
 <link rel="stylesheet" href="/cases/dazein/static/css/fonts.css">
-<link rel="stylesheet" href="/cases/dazein/static/css/fog.css">
+<link rel="stylesheet" href="/cases/dazein/static/css/drop.css">
 <script>
 /* До первой отрисовки: 1) вступление на главной — один раз за визит;
-   2) если сюда пришли через чёрную заливку (fog.js), страница открывается из-под чёрного слоя. */
+   2) если сюда пришли через чёрную заливку (drop.js), страница открывается из-под чёрного слоя. */
 (function () {
-  try { var th = localStorage.getItem("fog-theme"); if (th === "dark") document.documentElement.setAttribute("data-theme", th); } catch (e) {}
+  try { var th = localStorage.getItem("drop-theme"); if (th === "dark") document.documentElement.setAttribute("data-theme", th); } catch (e) {}
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   try {
-    if (sessionStorage.getItem("fog-wipe")) { sessionStorage.removeItem("fog-wipe"); document.documentElement.classList.add("wipe-in"); }
-    if ((location.pathname === "/cases/dazein/index.html" || location.pathname === "/cases/dazein/") && !sessionStorage.getItem("fog-intro")) { sessionStorage.setItem("fog-intro", "1"); document.documentElement.classList.add("intro-on"); }
+    if (sessionStorage.getItem("drop-wipe")) { sessionStorage.removeItem("drop-wipe"); document.documentElement.classList.add("wipe-in"); }
+    if ((location.pathname === "/cases/dazein/index.html" || location.pathname === "/cases/dazein/") && !sessionStorage.getItem("drop-intro")) { sessionStorage.setItem("drop-intro", "1"); document.documentElement.classList.add("intro-on"); }
   } catch (e) {}
 })();
 </script>
@@ -217,7 +217,7 @@
 </div>
 
 <footer class="ft">
-  <a class="logo ft-logo" href="/cases/dazein/index.html">DASEIN</a>
+  <a class="logo ft-logo" href="/cases/dazein/index.html" aria-label="DASEIN — на главную">DASEIN</a>
   <nav class="ft-nav">
     <a href="/cases/dazein/catalog.html">Все товары</a>
     <a href="/cases/dazein/catalog-avail-1.html">В наличии</a>
@@ -233,7 +233,7 @@
   <p class="ft-c">© DASEIN, 2026</p>
 </footer>
 
-<script src="/cases/dazein/static/js/fog.js" defer></script>
+<script src="/cases/dazein/static/js/drop.js" defer></script>
 
 </body>
 </html>
