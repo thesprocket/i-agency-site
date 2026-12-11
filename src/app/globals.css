@@ -1205,3 +1205,36 @@ button.list-row:hover .list-title { text-decoration: underline; text-underline-o
 .photo-tile-del { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: color-mix(in srgb, var(--black) 75%, transparent); color: var(--white); border: 1px solid var(--line); }
 .photo-tile-del:hover { border-color: var(--white); }
 .tab-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-left: 2px; }
+
+/* ───────────── Живой отзыв над кейсом (src/components/sections/CaseReview.tsx; 11 декабря 2026) ───────────── */
+.case-review { margin: 0 0 12px; padding: 16px; border: 1px solid var(--line); border-radius: 24px; background: color-mix(in srgb, var(--ink-1) 70%, transparent); }
+@media (min-width: 768px) { .case-review { padding: 20px; } }
+.case-review { min-width: 0; }
+.case-review-main { display: flex; gap: 16px; align-items: flex-start; }
+.case-review-shot { flex-shrink: 0; display: block; width: 84px; height: 112px; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); background: var(--ink-3); transition: border-color 0.3s; }
+@media (min-width: 1024px) { .case-review-shot { width: 104px; height: 136px; } }
+.case-review-shot img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 100%; }
+@media (hover: hover) { .case-review-shot:hover { border-color: var(--white); } }
+.case-review-quote { margin: 10px 0 0; font-size: 17px; font-weight: 500; line-height: 1.4; letter-spacing: -0.015em; text-wrap: pretty; }
+@media (min-width: 1024px) { .case-review-quote { font-size: 19px; } }
+.case-review-who { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+.case-review-who b { font-weight: 600; color: var(--white); }
+.case-review-tg { padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--white); transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+@media (hover: hover) { .case-review-tg:hover { background: var(--white); color: var(--black); border-color: var(--white); } }
+.case-review-more { position: relative; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+.case-review-more summary { display: inline-block; cursor: pointer; list-style: none; padding: 4px 0; }
+.case-review-more summary::-webkit-details-marker { display: none; }
+.case-review-more summary::after { content: " +"; }
+.case-review-more details[open] summary::after { content: " −"; }
+.case-review-link { position: absolute; top: 12px; right: 0; padding: 4px 0; font-weight: 600; }
+@media (hover: hover) { .case-review-more summary:hover, .case-review-link:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.case-review-full { margin-top: 10px; font-size: 15px; font-weight: 400; line-height: 1.65; color: var(--muted); }
+.case-review-full p + p { margin-top: 10px; }
+/* Пара кейсов в ряд: отзыв — в первой строке (прижат к карточке), карточки — во второй, одной высоты и на одной линии. */
+@media (min-width: 768px) {
+  .case-grid { row-gap: 0; }
+  .case-item { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); grid-row: span 2; grid-template-rows: subgrid; }
+  .case-item:nth-child(n + 3) { margin-top: 16px; }
+  .case-item > .case-review { grid-row: 1; align-self: end; }
+  .case-item > .case-card { grid-row: 2; }
+}

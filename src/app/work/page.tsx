@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
+import CaseReview, { type CaseReviewData } from "@/components/sections/CaseReview";
 import PromoReel from "@/components/sections/PromoReel";
 import SectionHead from "@/components/sections/SectionHead";
 
@@ -13,7 +14,23 @@ export const metadata: Metadata = {
  * Демо лежат в public/cases (собранные статические копии, руками не правим). Ссылки — обычные <a>, а не next/link:
  * это статические файлы, не страницы приложения. Превью — скриншоты демо в public/work. Как пересобрать — tools/cases/README.md.
  */
-const CASES = [
+/*
+ * Живые отзывы над кейсами (11 декабря 2026): текст дословно из переписки, имя, юзернейм и скриншот — с разрешения клиента.
+ * Без разрешения клиента отзыв сюда не добавляем. Скриншоты — public/work/reviews.
+ */
+const DASEIN_REVIEW: CaseReviewData = {
+  quote: "Команда учла то, что я не мог описать словами. Сайт выглядит элегантно, сдержанно, стильно",
+  full: [
+    "На самом деле я боялся кого-то просить сделать интернет магазин. Сначала начал пробовать сам через иишку наклепать его по-быстрому, но получилась полная ерунда. Столкнулся с проблемами как ставить сайт на сервер, как сделать так, чтоб его никто не задудосил, да и чтоб визуал выглядел достойно, потому что я в этом вообще не разбираюсь + не понимал как правильно сделать карточки товара. В итоге бросил эту идею и выложил вакансию на коворк, и ребята из ай эдженси откликнулись. Иван предложил лично созвониться, чтоб показать примеры, объяснить что и как работает, сколько времени и денег вообще уйдет на эту работу. Так как я отчаялся самому заниматься этим всем, отдал парням на аутсорс полное создание магазина, дал лишь фотографии одежды, которые я на данный момент продаю. На этом моя работа закончилась:D",
+    "В итоге получил достойную работу, команда учла то, что я не мог описать словами. Сайт выглядит элегантно, сдержанно, стильно и нет лишних моментов каких-то, я лишь жду поставки товаров, чтоб добавить новые карточки товара. Мы продолжим наше сотрудничество, поскольку планируется запуск таргета на магазин, и мне нужно будет обслуживание от ребят. Поэтому спасибо айэдженси, мне реально повезло попасться на них!",
+  ],
+  name: "Даниил",
+  role: "интернет-магазин DASEIN",
+  telegram: "daseinstoremanager",
+  shots: [{ src: "/work/reviews/dasein-chat.webp", width: 1014, height: 1006 }],
+};
+
+const CASES: { href: string; img: string; title: string; kind: string; text: string; tags: string[]; review?: CaseReviewData }[] = [
   {
     href: "/cases/clutch-time/index.html",
     img: "/work/clutch-time.webp",
@@ -29,6 +46,7 @@ const CASES = [
     kind: "Интернет-магазин",
     text: "Магазин оригинальных кроссовок и одежды в монохроме: светящийся цветок на главной, каталог с фильтрами, карточки товаров, избранное и корзина.",
     tags: ["Каталог", "Карточки товаров", "Корзина", "Светлая и тёмная тема"],
+    review: DASEIN_REVIEW,
   },
 ];
 
@@ -52,9 +70,10 @@ export default function Page() {
         <div className="reveal">
           <PromoReel />
         </div>
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="case-grid grid gap-4 md:grid-cols-2">
           {CASES.map((c, i) => (
-            <li key={c.href} className="reveal" style={{ transitionDelay: `${i * 80}ms` }}>
+            <li key={c.href} className="case-item reveal" style={{ transitionDelay: `${i * 80}ms` }}>
+              {c.review && <CaseReview review={c.review} project={c.title} />}
               <a href={c.href} className="case-card group">
                 <span className="case-shot">
                   {/* eslint-disable-next-line @next/next/no-img-element -- статичное превью из public, оптимизация не нужна */}
