@@ -15,7 +15,7 @@ export const metadata: Metadata = {
  * это статические файлы, не страницы приложения. Превью — скриншоты демо в public/work. Как пересобрать — tools/cases/README.md.
  */
 /*
- * Живые отзывы над кейсами (11 декабря 2026): текст дословно из переписки, имя, юзернейм и скриншот — с разрешения клиента.
+ * Живые отзывы под кейсами (11 декабря 2026): текст дословно из переписки, имя, юзернейм и скриншот — с разрешения клиента.
  * Без разрешения клиента отзыв сюда не добавляем. Скриншоты — public/work/reviews.
  */
 const DASEIN_REVIEW: CaseReviewData = {
@@ -73,8 +73,7 @@ export default function Page() {
         <ul className="case-grid grid gap-4 md:grid-cols-2">
           {CASES.map((c, i) => (
             <li key={c.href} className="case-item reveal" style={{ transitionDelay: `${i * 80}ms` }}>
-              {c.review && <CaseReview review={c.review} project={c.title} />}
-              <a href={c.href} className="case-card group">
+                            <a href={c.href} className="case-card group">
                 <span className="case-shot">
                   {/* eslint-disable-next-line @next/next/no-img-element -- статичное превью из public, оптимизация не нужна */}
                   <img src={c.img} alt={`${c.title} — главная страница`} width={1200} height={750} loading="lazy" decoding="async" />
@@ -99,6 +98,7 @@ export default function Page() {
                   ))}
                 </span>
               </a>
+              {c.review && <CaseReview review={c.review} project={c.title} />}
             </li>
           ))}
         </ul>
