@@ -46,8 +46,8 @@ export default function HomeReviews() {
         ))}
       </div>
       <div className="mt-10 flex justify-center">
-        <Link href="/reviews" className="btn-ghost">
-          Все отзывы <span aria-hidden className="ml-2">→</span>
+        <Link href="/work" className="btn-ghost">
+          Кейсы и отзывы <span aria-hidden className="ml-2">→</span>
         </Link>
       </div>
     </section>

@@ -5,7 +5,7 @@ export default function Process() {
   return (
     <section id="process" className="section">
       <SectionHead
-        index="04"
+        index="03"
         label="Процесс"
         title={
           <>

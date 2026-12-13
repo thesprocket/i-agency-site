@@ -100,7 +100,7 @@ export default function MyReviews({ onAuthLost }: { onAuthLost: () => void }) {
             {r.rejectReason}
           </p>
         )}
-        {r.status === "pending" && <p className="muted mt-3 text-[14px]">Команда проверит отзыв и опубликует его на странице «Отзывы».</p>}
+        {r.status === "pending" && <p className="muted mt-3 text-[14px]">Команда проверит отзыв и опубликует его на сайте.</p>}
         <div className="mt-5 flex flex-wrap gap-2">
           <button type="button" className="btn-sm" onClick={() => setEditing(true)}>
             Изменить
@@ -163,7 +163,7 @@ function ReviewForm({
     <form className="card max-w-[760px]" onSubmit={submit} noValidate>
       <h2 className="portal-h2">{review ? "Изменить отзыв" : "Оставить отзыв"}</h2>
       <p className="muted mt-2 text-[14px] leading-relaxed">
-        Отзыв появится на странице «Отзывы» после проверки. Под ним будет название проекта — без вашего имени и контактов.
+        Отзыв появится на сайте после проверки. Под ним будет название проекта — без вашего имени и контактов.
       </p>
 
       <div className="mt-6">

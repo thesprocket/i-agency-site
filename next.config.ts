@@ -43,6 +43,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Отдельной страницы «Отзывы» нет (решение руководителя 13 декабря 2026): отзывы стоят под кейсами на /work.
+  async redirects() {
+    return [{ source: "/reviews", destination: "/work", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: security },
