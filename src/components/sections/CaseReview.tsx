@@ -11,11 +11,19 @@ export type CaseReviewData = {
   full: string[];
   name: string;
   role: string;
-  /** Юзернейм в Telegram без «@». */
-  telegram: string;
+  /** Юзернейм в Telegram без «@» — если клиент разрешил его показать. */
+  telegram?: string;
+  /** Телефон в формате +7XXXXXXXXXX — если клиент разрешил его показать. */
+  phone?: string;
   /** Скриншоты переписки (файлы в public/work/reviews). */
   shots: { src: string; width: number; height: number }[];
 };
+
+/** +79152486949 → +7 915 248-69-49 */
+function formatPhone(p: string) {
+  const m = p.match(/^\+7(\d{3})(\d{3})(\d{2})(\d{2})$/);
+  return m ? `+7 ${m[1]} ${m[2]}-${m[3]}-${m[4]}` : p;
+}
 
 export default function CaseReview({ review, project }: { review: CaseReviewData; project: string }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -34,9 +42,16 @@ export default function CaseReview({ review, project }: { review: CaseReviewData
             <span>
               <b>{review.name}</b> · {review.role}
             </span>
-            <a href={`https://t.me/${review.telegram}`} target="_blank" rel="noopener noreferrer" className="case-review-tg">
-              @{review.telegram}
-            </a>
+            {review.telegram && (
+              <a href={`https://t.me/${review.telegram}`} target="_blank" rel="noopener noreferrer" className="case-review-tg">
+                @{review.telegram}
+              </a>
+            )}
+            {review.phone && (
+              <a href={`tel:${review.phone}`} className="case-review-tg">
+                {formatPhone(review.phone)}
+              </a>
+            )}
           </figcaption>
         </div>
       </div>

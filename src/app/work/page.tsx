@@ -30,6 +30,17 @@ const DASEIN_REVIEW: CaseReviewData = {
   shots: [{ src: "/work/reviews/dasein-chat.webp", width: 1014, height: 1006 }],
 };
 
+const CLUTCH_TIME_REVIEW: CaseReviewData = {
+  quote: "Сделали все быстро - за 2 недели написали сайт с нуля, что очень удивило",
+  full: [
+    "Огромное спасибо компании I-agency за проделанную работу! Искал человека который сделает мне сайт для моего игрового проекта, и наткнулся на них, сначала отнесся с опаской тк отзывов было мало, а точнее всего один, но когда начали работу, понял, что для моих нужд это лучший сервис. Сделали все быстро - за 2 недели написали сайт с нуля, что очень удивило, в сайте очень много всего сложного, в чем я не разбираюсь. Так же удивило что они были на связи каждую минуту и ничто не осталось необсужденным со мной. Провели по разработке сайта от а до я, даже сам что то понимать начал, в общем высшее качество работы, а особенно работы с клиентами.",
+  ],
+  name: "Илья",
+  role: "игровой проект Clutch Time",
+  phone: "+79152486949",
+  shots: [{ src: "/work/reviews/clutch-time-chat.webp", width: 1432, height: 917 }],
+};
+
 const CASES: { href: string; img: string; title: string; kind: string; text: string; tags: string[]; review?: CaseReviewData }[] = [
   {
     href: "/cases/clutch-time/index.html",
@@ -38,6 +49,7 @@ const CASES: { href: string; img: string; title: string; kind: string; text: str
     kind: "Игровой проект · CS2",
     text: "Сайт проекта игровых серверов CS2: живой мониторинг сервера, рейтинг игроков, бан-лист, Battle Pass и магазин привилегий.",
     tags: ["Мониторинг", "Рейтинг", "Battle Pass", "Магазин"],
+    review: CLUTCH_TIME_REVIEW,
   },
   {
     href: "/cases/dazein/index.html",
